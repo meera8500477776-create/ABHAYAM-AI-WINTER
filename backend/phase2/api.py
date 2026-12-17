@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -15,6 +14,17 @@ from urllib.parse import parse_qs, urlsplit
 from .db import Database, InputError
 
 MAX_REQUEST_BYTES = 2048
+WEB_ROOT = Path(__file__).resolve().parents[2] / "web" / "poc06"
+ASSETS = {
+    "/": "index.html", "/index.html": "index.html",
+    "/styles.css": "styles.css", "/app.js": "app.js",
+    "/alerts.js": "alerts.js", "/live.js": "live.js",
+    "/connection.js": "connection.js", "/microphone.js": "microphone.js",
+    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js",
+}
+MIME = {".html": "text/html; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8"}
 
 
 class APIHandler(BaseHTTPRequestHandler):
@@ -32,6 +42,31 @@ class APIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy", "default-src 'none'")
         self.end_headers()
         self.wfile.write(data)
+
+    def _serve_asset(self, path: str) -> bool:
+        """Serve only the allowlisted dashboard assets over this same origin."""
+        filename = ASSETS.get(path)
+        if filename is None:
+            return False
+        try:
+            body = (WEB_ROOT / filename).read_bytes()
+        except OSError:
+            self._respond(500, {"error": "Dashboard asset unavailable"})
+            return True
+        self.send_response(200)
+        self.send_header("Content-Type", MIME[Path(filename).suffix])
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Permissions-Policy", "microphone=(), camera=(), geolocation=()")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; script-src 'self'; style-src 'self'; "
+                         "connect-src 'self'; img-src 'self' data:; object-src 'none'; "
+                         "base-uri 'none'; form-action 'none'")
+        self.end_headers()
+        self.wfile.write(body)
+        return True
 
     def _trusted_host(self):
         return self.headers.get("Host", "") in {
@@ -78,6 +113,8 @@ class APIHandler(BaseHTTPRequestHandler):
         if not self._begin():
             return
         parts = urlsplit(self.path)
+        if not parts.query and not parts.fragment and self._serve_asset(parts.path):
+            return
         if parts.path == "/health" and not parts.query:
             self._respond(200, {"status": "ok", "storage": "local_sqlite"})
             return

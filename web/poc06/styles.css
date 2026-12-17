@@ -157,3 +157,6 @@ p,small,strong,h1,h2,h3,button,label{overflow-wrap:anywhere}
   .nav.active,.button.secondary{border:2px solid ButtonText}
   :focus-visible{outline:3px solid Highlight}
 }
+
+/* axe-core Phase 3.4 fix: footer text needs >= 4.5:1 contrast on page background. */
+footer,footer span{color:#454e67}

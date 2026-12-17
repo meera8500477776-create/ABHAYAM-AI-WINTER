@@ -1,3 +1,4 @@
+import {filterHistory,describeHistoryFilter,describeAlertStatus} from "./history-filters.js";
 import {initializeAuth} from "./auth-ui.js";
 import {saveAlert, loadAlerts, acknowledgeSaved, deleteSavedAlerts, saveSettings, loadSettings, STORAGE_MESSAGE} from "./persistence.js";
 import {checkLocalService, friendlyConnectionError} from "./connection.js";
@@ -110,17 +111,22 @@ function previewAlert(alert){
 }
 function update(){
   nodes.unread.textContent=countUnacknowledged(history)+" alerts";
+  const summary=$("alert-summary");
+  if(summary) summary.textContent=describeAlertStatus(history);
   nodes.historyCount.textContent=history.length+" events";
   const newest=history[0]||null;
   previewAlert(newest);
   newestId=newest?.id||null;
   nodes.acknowledge.disabled=!newest||newest.acknowledged;
   nodes.history.replaceChildren();
-  if(!history.length){
-    nodes.history.append(make("li","empty-history","Your simulated alerts will appear here."));
+  const selection=$("history-filter").value;
+  const visible=filterHistory(history,selection);
+  $("history-filter-status").textContent=describeHistoryFilter(history.length,visible.length,selection);
+  if(!visible.length){
+    nodes.history.append(make("li","empty-history",history.length?"No alerts match the selected filter.":"No alerts in this session yet."));
     return;
   }
-  for(const item of history){
+  for(const item of visible){
     const li=make("li","history-item level-"+item.level);
     const icon=make("span","history-icon",item.icon);icon.setAttribute("aria-hidden","true");
     const copy=make("div","history-copy");
@@ -160,6 +166,7 @@ for(const [event,rule] of Object.entries(EVENTS)){
   button.addEventListener("click",()=>simulate(event));
   nodes.buttons.append(button);
 }
+$("history-filter").addEventListener("change",update);
 nodes.acknowledge.addEventListener("click",()=>{
   if(newestId){
     acknowledgeAlert(newestId);

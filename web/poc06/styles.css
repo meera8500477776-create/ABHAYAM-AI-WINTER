@@ -77,3 +77,6 @@ input[type="password"],input[type="file"]{min-height:44px;min-width:0}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+.alert-summary{margin:0 0 18px;padding:13px 17px;border:2px solid #aea4dd;border-radius:12px;background:#f7f4ff;color:#2c245d;font-size:15px;font-weight:800;line-height:1.45}
+.high-contrast .alert-summary{background:#fff;color:#111;border-color:#111}

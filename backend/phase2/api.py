@@ -20,7 +20,7 @@ ASSETS = {
     "/styles.css": "styles.css", "/app.js": "app.js",
     "/alerts.js": "alerts.js", "/live.js": "live.js",
     "/connection.js": "connection.js", "/microphone.js": "microphone.js",
-    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js",
+    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js", "/backend-mode.js": "backend-mode.js",
 }
 MIME = {".html": "text/html; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",
@@ -50,6 +50,8 @@ class APIHandler(BaseHTTPRequestHandler):
             return False
         try:
             body = (WEB_ROOT / filename).read_bytes()
+            if filename == "index.html":
+                body = body.replace(b"</head>", b'<script type="module" src="./backend-mode.js"></script></head>')
         except OSError:
             self._respond(500, {"error": "Dashboard asset unavailable"})
             return True

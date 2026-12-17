@@ -21,16 +21,16 @@
         <a href="#history" class="nav">◷ <span>Alert history</span></a>
         <a href="#settings" class="nav">⚙ <span>Accessibility settings</span></a>
       </nav>
-      <div class="sidebar-note"><strong>Privacy-first prototype</strong><p>No microphone, location or cloud service is used by this dashboard.</p></div>
+      <div class="sidebar-note"><strong>Privacy-first prototype</strong><p>No microphone, location or cloud service is used. File classification runs on your local computer only.</p></div>
     </aside>
     <main id="main">
       <header class="top">
         <div><span class="eyebrow">WINTER HACKATHON • POC-06</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
-        <span class="pill offline"><span class="dot"></span> Offline simulation</span>
+        <span class="pill offline"><span class="dot"></span> Offline/local demo</span>
       </header>
-      <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Buttons generate simulated alerts. This page does not detect sounds and is not a certified emergency warning system.</span></div>
+      <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
       <section class="stats" aria-label="Dashboard summary">
-        <div class="stat"><span class="stat-icon" aria-hidden="true">◉</span><span class="stat-label">Detection status</span><strong>Simulator only</strong><small>No live audio monitoring</small></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">◉</span><span class="stat-label">Detection status</span><strong>Simulator only</strong><small>No continuous audio monitoring</small></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true">♢</span><span class="stat-label">Unacknowledged</span><strong id="unread-count">0 alerts</strong><small>From this browser session</small></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true">♡</span><span class="stat-label">Your privacy</span><strong>Local session</strong><small>History is not uploaded or saved</small></div>
       </section>
@@ -38,6 +38,16 @@
         <div class="section-head"><div><span class="eyebrow">TRY IT OUT</span><h2 id="sim-title">Sound alert simulator</h2><p>Choose a sample sound event to preview an accessible alert.</p></div><span class="pill">7 events</span></div>
         <div id="event-buttons" class="events" role="group" aria-label="Simulate a sound event"></div>
         <p class="hint">Each button simulates a model score of 92%. This is not a recording or real-world detection.</p>
+      </section>
+      <section class="panel" id="local-file" aria-labelledby="file-title">
+        <div class="section-head"><div><span class="eyebrow">POC-07 · OPTIONAL REAL MODEL</span><h2 id="file-title">Classify a local WAV recording</h2><p>Explicitly select a recording. The local YAMNet model is required; no microphone is activated.</p></div><span class="pill">Local processing</span></div>
+        <form id="file-form" class="file-form">
+          <label for="wav-file"><strong>Choose a consented .wav file</strong><small>Mono • PCM16 • 16 kHz • 0.975–10 seconds • 324 KB max</small></label>
+          <input id="wav-file" type="file" accept=".wav,audio/wav" required>
+          <button type="submit" id="classify-btn" class="button secondary">Classify selected recording</button>
+        </form>
+        <p id="file-status" role="status" aria-live="polite" class="hint">Requires the local POC-07 server and a pretrained model. This feature will not work when index.html is opened directly.</p>
+        <p class="hint">Model scores are not probabilities and have not been validated for safety-critical use. Audio is submitted only to your local server and deleted after processing.</p>
       </section>
       <section id="preview" class="panel preview" aria-labelledby="preview-title">
         <div class="section-head"><div><span class="eyebrow">LIVE PREVIEW</span><h2 id="preview-title">Latest simulated alert</h2></div><span class="pill" id="preview-status">Waiting for demo</span></div>
@@ -47,7 +57,7 @@
       <div class="bottom-grid">
         <section id="history" class="panel" aria-labelledby="history-title">
           <div class="section-head"><div><span class="eyebrow">ACTIVITY</span><h2 id="history-title">Alert history</h2></div><span class="pill" id="history-count">0 events</span></div>
-          <ol id="history-list" class="history" aria-label="Simulated alert history"><li class="empty-history">Your simulated alerts will appear here.</li></ol>
+          <ol id="history-list" class="history" aria-label="Simulated alert history"><li class="empty-history">Your session alerts will appear here.</li></ol>
         </section>
         <section id="settings" class="panel" aria-labelledby="settings-title">
           <div class="section-head"><div><span class="eyebrow">PERSONALIZE</span><h2 id="settings-title">Accessibility settings</h2><p>Adjust your demo experience.</p></div></div>
@@ -58,7 +68,7 @@
           <p class="hint">Settings reset when the page is reloaded. Alert history remains only in memory.</p>
         </section>
       </div>
-      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-06 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
+      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-07 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
     </main>
   </div>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

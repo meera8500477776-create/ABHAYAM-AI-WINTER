@@ -1,3 +1,4 @@
+import {normalizeProfile,vibrationPattern,previewEvent,describePresentation} from "./personalization.js";
 import "./onboarding.js";
 import {filterHistory,describeHistoryFilter,describeAlertStatus} from "./history-filters.js";
 import {initializeAuth} from "./auth-ui.js";
@@ -17,6 +18,7 @@ const nodes = {
 };
 let history = [];
 let newestId = null;
+let presentationProfile=normalizeProfile(null);
 
 let storageHistoryEnabled=false;
 let storageSettingsEnabled=false;
@@ -78,7 +80,8 @@ function announce(message,urgent=false){
   // Separate DOM mutation keeps repeat notifications understandable to assistive tech.
   requestAnimationFrame(()=>{node.textContent=message;});
 }
-function maybeVibrate(pattern){
+function maybeVibrate(pattern,event=null){
+  if(event) pattern=vibrationPattern(event,presentationProfile.vibrationStyle);
   if(!nodes.vibration.checked) return;
   if(typeof navigator.vibrate!=="function") {
     nodes.haptic.textContent="This browser or device does not support vibration.";
@@ -101,10 +104,12 @@ function previewAlert(alert){
     nodes.status.textContent="Waiting for demo";
     return;
   }
-  const card=make("div","alert-display level-"+alert.level);
+  const presentation=describePresentation(alert,presentationProfile.visualStyle);
+  const card=make("div","alert-display level-"+alert.level+" "+presentation.emphasis);
+  card.setAttribute("aria-label",presentation.label+". "+presentation.title+". "+presentation.source+". "+presentation.acknowledgement+".");
   const symbol=make("span","alert-symbol",alert.icon);symbol.setAttribute("aria-hidden","true");
   const content=make("div","alert-copy");
-  content.append(make("strong",null,alert.title),make("p",null,alert.detail));
+  content.append(make("span","severity-label",presentation.label),make("strong",null,alert.title),make("p",null,alert.detail));
   content.append(make("small",null,alert.score+"% "+(alert.source==="local_model"?"model score (uncalibrated)":"simulated score")+" • "+alert.level.toUpperCase()+" • "+(alert.acknowledged?"Acknowledged":"Needs acknowledgement")));
   card.append(symbol,content);
   nodes.preview.append(card);
@@ -131,7 +136,7 @@ function update(){
     const li=make("li","history-item level-"+item.level);
     const icon=make("span","history-icon",item.icon);icon.setAttribute("aria-hidden","true");
     const copy=make("div","history-copy");
-    copy.append(make("strong",null,item.title),make("small",null,new Date(item.timestamp).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" • "+(item.acknowledged?"Acknowledged":"New")+" • "+item.score+"% "+(item.source==="local_model"?"model score":"simulated")));
+    copy.append(make("span","history-priority",item.level.toUpperCase()+" PRIORITY"),make("strong",null,item.title),make("small",null,new Date(item.timestamp).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" • "+(item.acknowledged?"Acknowledged":"New")+" • "+item.score+"% "+(item.source==="local_model"?"model score":"simulated")));
     li.append(icon,copy);
     if(!item.acknowledged) {
       const button=make("button","small-button","Acknowledge");
@@ -153,7 +158,7 @@ function simulate(event){
   history=next;
   update();
   void maybeSaveAlert(history[0]);
-  maybeVibrate(candidate.vibration);
+  maybeVibrate(candidate.vibration,candidate.event);
   announce("Simulation: "+candidate.title+". "+candidate.detail,candidate.level==="critical"||candidate.level==="high");
 }
 for(const [event,rule] of Object.entries(EVENTS)){
@@ -185,6 +190,41 @@ nodes.vibration.addEventListener("change",()=>{
 });
 nodes.contrast.addEventListener("change",()=>{document.body.classList.toggle("high-contrast",nodes.contrast.checked);maybeSaveSettings();});
 nodes.largeText.addEventListener("change",()=>{document.body.classList.toggle("large-text",nodes.largeText.checked);maybeSaveSettings();});
+
+function updatePresentationProfile() {
+  presentationProfile=normalizeProfile({
+    vibrationStyle:$("vibration-style").value,
+    visualStyle:$("visual-style").value
+  });
+  document.body.classList.toggle("extra-emphasis",presentationProfile.visualStyle==="bold");
+  update();
+  $("personalization-result").textContent="Presentation changed for this session. Alert history and microphone remain unchanged.";
+}
+$("vibration-style").addEventListener("change",updatePresentationProfile);
+$("visual-style").addEventListener("change",updatePresentationProfile);
+$("preview-presentation").addEventListener("click",()=>{
+  const event=previewEvent($("sample-priority").value);
+  const sample=createAlert(event,0.92,Date.now());
+  const info=describePresentation({...sample,source:"simulation"},presentationProfile.visualStyle);
+  const output=$("personalization-result");
+  output.replaceChildren();
+  const wrapper=make("div","sample-alert level-"+sample.level+" "+info.emphasis);
+  wrapper.append(make("strong",null,info.label+" · "+info.title),make("p",null,info.detail),
+    make("small",null,"VISUAL SAMPLE ONLY · No sound recorded · No history saved"));
+  output.append(wrapper);
+});
+$("preview-vibration").addEventListener("click",()=>{
+  if(!nodes.vibration.checked){
+    $("personalization-result").textContent="Enable vibration feedback first. No vibration was requested.";
+    return;
+  }
+  const event=previewEvent($("sample-priority").value);
+  const pattern=vibrationPattern(event,presentationProfile.vibrationStyle);
+  maybeVibrate(pattern);
+  $("personalization-result").textContent="Vibration preview requested for "+$("sample-priority").value+
+    " priority, where browser and device support it. No sound was recorded.";
+});
+
 update();
 
 const fileForm=$("file-form");
@@ -206,7 +246,7 @@ fileForm.addEventListener("submit",async(event)=>{
       if(history!==before){
         added++;
         void maybeSaveAlert(history[0]);
-        maybeVibrate(item.vibration);
+        maybeVibrate(item.vibration,item.event);
       }
     }
     update();

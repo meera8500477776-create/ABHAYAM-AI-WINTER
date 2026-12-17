@@ -80,6 +80,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         if not self._local_host():
             self._json(403, {"error": "Untrusted host"})
             return
+        if self.path == "/api/health":
+            self._json(200, {"status": "ready", "mode": "local_model"})
+            return
         name = ALLOWED_PATHS.get(urlsplit(self.path).path)
         if name is None or "?" in self.path or "#" in self.path:
             self._json(404, {"error": "Not found"})

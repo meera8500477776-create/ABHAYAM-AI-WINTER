@@ -8,7 +8,7 @@ export const MODES=Object.freeze({
   unavailable:{label:"Mode not confirmed",description:"Check the connection before attempting live classification. Sample alerts are available.",supportsMicrophone:false,supportsStorage:false}
 });
 export function describeMode(mode) {
-  return MODES[mode]??MODES.unavailable;
+  return typeof mode==="string" && Object.hasOwn(MODES,mode)?MODES[mode]:MODES.unavailable;
 }
 export function navDestination(hash) {
   const allowed=new Set(["#dashboard","#simulator","#live-microphone","#local-file","#preview","#history","#settings","#local-account","#saved-data","#getting-started"]);

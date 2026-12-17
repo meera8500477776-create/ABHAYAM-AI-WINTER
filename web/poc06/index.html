@@ -17,6 +17,7 @@
       <p class="side-label">YOUR ACCESSIBILITY HUB</p>
       <nav aria-label="Main navigation">
         <a href="#dashboard" class="nav active" aria-current="page">◫ <span>Dashboard</span></a>
+        <a href="#getting-started" class="nav">✦ <span>Getting started</span></a>
         <a href="#simulator" class="nav">◉ <span>Sound simulator</span></a>
         <a href="#history" class="nav">◷ <span>Alert history</span></a>
         <a href="#live-microphone" class="nav">◉ <span>Microphone</span></a>
@@ -28,10 +29,20 @@
     </aside>
     <main id="main">
       <header class="top" id="top">
-        <div><span class="eyebrow">WINTER HACKATHON • PHASE 3.1</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
+        <div><span class="eyebrow">WINTER HACKATHON • PHASE 3.2</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
         <span class="pill offline"><span class="dot"></span> Offline/local demo</span>
       </header>
       <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
+      <section class="panel start-panel" id="getting-started" aria-labelledby="start-title">
+        <div class="section-head"><div><span class="eyebrow">START HERE</span><h2 id="start-title">Choose what you want to try</h2><p>Understand the difference between a demonstration and real local audio processing.</p></div><span class="pill" id="experience-mode" role="status">Mode not confirmed</span></div>
+        <p id="experience-description" class="start-description">Check this server's mode before using live sound detection.</p>
+        <div class="journey-grid">
+          <article class="journey"><span aria-hidden="true" class="journey-icon">①</span><h3>Explore simulated alerts</h3><p>Try seven example sounds. They are fabricated demonstrations, not microphone detections.</p><a href="#simulator" class="journey-link">Try the simulator</a></article>
+          <article class="journey"><span aria-hidden="true" class="journey-icon">②</span><h3>Choose local AI monitoring</h3><p>Requires a separately installed local model, sign-in and your permission for microphone capture.</p><a href="#live-microphone" class="journey-link">Review microphone controls</a></article>
+          <article class="journey"><span aria-hidden="true" class="journey-icon">③</span><h3>Protect saved history</h3><p>Sign in locally, then choose separately whether to save alerts and accessibility preferences.</p><a href="#local-account" class="journey-link">Review local sign-in</a></article>
+        </div>
+        <details class="privacy-details"><summary>What this prototype does and does not do</summary><p>It illustrates visual and optional haptic notifications. Detection accuracy, sound source, and real-world emergency reliability have not been validated. No automatic calls to emergency services are made. Simulated alerts must never be treated as genuine detections.</p></details>
+      </section>
       <section class="stats" aria-label="Dashboard summary">
         <div class="stat"><span class="stat-icon" aria-hidden="true">◉</span><span class="stat-label">Detection status</span><strong>Simulator only</strong><small>Off unless manually started</small></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true">♢</span><span class="stat-label">Unacknowledged</span><strong id="unread-count">0 alerts</strong><small>From this browser session</small></div>

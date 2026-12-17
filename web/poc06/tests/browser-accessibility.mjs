@@ -24,8 +24,9 @@ try{
   await ready();
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1280,height:800}});
-  await page.goto(ORIGIN,{waitUntil:"networkidle"});
-  await page.getByText("Simulation only",{exact:true}).waitFor();
+  await page.goto(ORIGIN,{waitUntil:"domcontentloaded",timeout:20000});
+  await page.locator("#getting-started").waitFor({state:"visible",timeout:10000});
+  await page.locator("#experience-mode").getByText("Simulation only",{exact:true}).waitFor({timeout:10000});
   assert.equal(await page.locator("#mic-start").isDisabled(),true);
   assert.equal(await page.locator("#save-history").isDisabled(),true);
   const audit=await new AxeBuilder({page})
@@ -52,7 +53,7 @@ try{
   assert.match(await page.locator("#personalization-result").innerText(),/VISUAL SAMPLE ONLY/);
 
   const mobile=await browser.newPage({viewport:{width:320,height:700},deviceScaleFactor:1});
-  await mobile.goto(ORIGIN,{waitUntil:"networkidle"});
+  await mobile.goto(ORIGIN,{waitUntil:"domcontentloaded",timeout:20000});
   const overflow=await mobile.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
   assert.equal(overflow,false,"320px mobile view must not have horizontal page overflow");
   const mobileAxe=await new AxeBuilder({page:mobile}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();

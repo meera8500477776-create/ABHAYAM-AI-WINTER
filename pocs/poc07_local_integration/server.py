@@ -28,6 +28,7 @@ ALLOWED_PATHS = {
     "/live.js": "live.js",
     "/connection.js": "connection.js",
     "/persistence.js": "persistence.js",
+    "/auth-ui.js": "auth-ui.js",
     "/microphone.js": "microphone.js",
     "/mic-worklet.js": "mic-worklet.js",
 }

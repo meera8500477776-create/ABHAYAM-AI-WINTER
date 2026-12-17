@@ -6,7 +6,7 @@ Phase 1 POCs #1–#10 exist as stacked feature branches. **Phase 2 has begun**; 
 
 1. **2.1 Local backend and persistence (this PR):** SQLite schema for safe alert metadata + accessibility settings; explicit localhost-only JSON API; security validation; automated integration tests.
 2. **2.2 Dashboard opt-in SQLite integration (implemented):** Serve the accessible simulator and local SQLite alert/settings API on the same localhost origin. Separate opt-ins, explicit restore and delete controls. The YAMNet model remains a separate server and is not yet unified with SQLite.
-3. **2.3 User identity and access control:** Decide supported single-device vs multiuser model; implement authenticated sessions and consent for any shared deployment.
+3. **2.3 Local single-user authentication (implemented):** Password from environment; PBKDF2 verification, expiring opaque sessions, login/logout, rate limits and protected saved-data API. Not a multiuser cloud account system.
 4. **2.4 Database evolution:** schema migrations, retention/deletion policy, pagination, and concurrency testing.
 5. **2.5 Integrations/observability:** typed API contracts, error handling, CI, metrics without recording personal audio or sensitive locations.
 

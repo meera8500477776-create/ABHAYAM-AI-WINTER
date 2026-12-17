@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .db import Database, InputError
+from .auth import LocalAuth, session_cookie, clear_cookie
 
 MAX_REQUEST_BYTES = 2048
 WEB_ROOT = Path(__file__).resolve().parents[2] / "web" / "poc06"
@@ -20,7 +22,7 @@ ASSETS = {
     "/styles.css": "styles.css", "/app.js": "app.js",
     "/alerts.js": "alerts.js", "/live.js": "live.js",
     "/connection.js": "connection.js", "/microphone.js": "microphone.js",
-    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js", "/backend-mode.js": "backend-mode.js",
+    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js", "/backend-mode.js": "backend-mode.js", "/auth-ui.js": "auth-ui.js",
 }
 MIME = {".html": "text/html; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",
@@ -35,6 +37,9 @@ class APIHandler(BaseHTTPRequestHandler):
         data = json.dumps(value, separators=(",", ":")).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        if getattr(self, "_response_cookie", None):
+            self.send_header("Set-Cookie", self._response_cookie)
+            self._response_cookie = None
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -85,12 +90,18 @@ class APIHandler(BaseHTTPRequestHandler):
         parsed = urlsplit(origin)
         return parsed.scheme == "http" and parsed.netloc == self.headers.get("Host") and not parsed.path and not parsed.query and not parsed.fragment
 
-    def _begin(self, write=False):
+    def _session_token(self):
+        return self.server.auth.cookie_token(self.headers.get("Cookie"))
+
+    def _begin(self, write=False, require_auth=True):
         if not self._trusted_host():
             self._respond(403, {"error": "Untrusted host"})
             return False
         if write and not self._origin_ok():
             self._respond(403, {"error": "Cross-origin write denied"})
+            return False
+        if require_auth and not self.server.auth.authenticated(self._session_token()):
+            self._respond(401, {"error": "Sign in to use saved data"})
             return False
         return True
 
@@ -112,13 +123,18 @@ class APIHandler(BaseHTTPRequestHandler):
             raise InputError("Malformed JSON request") from exc
 
     def do_GET(self):
-        if not self._begin():
+        if not self._begin(require_auth=False):
             return
         parts = urlsplit(self.path)
+        if parts.path == "/api/v1/auth/status" and not parts.query:
+            self._respond(200, {"authenticated": self.server.auth.authenticated(self._session_token())})
+            return
         if not parts.query and not parts.fragment and self._serve_asset(parts.path):
             return
         if parts.path == "/health" and not parts.query:
             self._respond(200, {"status": "ok", "storage": "local_sqlite"})
+            return
+        if not self._begin():
             return
         if parts.path == "/api/v1/preferences" and not parts.query:
             self._respond(200, self.server.db.settings())
@@ -139,7 +155,30 @@ class APIHandler(BaseHTTPRequestHandler):
         self._respond(404, {"error": "Not found"})
 
     def do_POST(self):
+        if self.path == "/api/v1/auth/login":
+            if not self._begin(write=True, require_auth=False):
+                return
+            try:
+                payload = self._body()
+            except InputError:
+                self._respond(400, {"error": "Invalid login request"})
+                return
+            if not isinstance(payload, dict) or set(payload) != {"password"}:
+                self._respond(400, {"error": "Invalid login request"})
+                return
+            token = self.server.auth.login(payload["password"])
+            if not token:
+                self._respond(401, {"error": "Incorrect password or temporarily locked. Try again later."})
+                return
+            self._response_cookie = session_cookie(token)
+            self._respond(200, {"authenticated": True})
+            return
         if not self._begin(write=True):
+            return
+        if self.path == "/api/v1/auth/logout":
+            self.server.auth.logout(self._session_token())
+            self._response_cookie = clear_cookie()
+            self._respond(200, {"authenticated": False})
             return
         if self.path != "/api/v1/alerts":
             self._respond(404, {"error": "Not found"})
@@ -192,9 +231,10 @@ class APIServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, address: tuple[str, int], database: Database):
+    def __init__(self, address: tuple[str, int], database: Database, password: str):
         if address[0] != "127.0.0.1":
             raise ValueError("Local prototype must bind only to 127.0.0.1")
+        self.auth = LocalAuth(password)
         self.db = database
         super().__init__(address, APIHandler)
 
@@ -206,8 +246,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1024 <= args.port <= 65535:
         parser.error("Port must be 1024 to 65535")
+    password = os.environ.get("ABHAYAM_LOCAL_PASSWORD")
+    if not password:
+        parser.error("Set ABHAYAM_LOCAL_PASSWORD before starting the protected backend")
     database = Database(Path(args.db))
-    with APIServer(("127.0.0.1", args.port), database) as server:
+    with APIServer(("127.0.0.1", args.port), database, password) as server:
         print(f"ABHAYAM local backend: http://127.0.0.1:{args.port}", flush=True)
         try:
             server.serve_forever()

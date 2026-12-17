@@ -8,7 +8,8 @@ from backend.phase2.db import Database
 
 @pytest.fixture
 def service(tmp_path):
-    server=APIServer(("127.0.0.1",0),Database(tmp_path/"db.sqlite3"))
+    server=APIServer(("127.0.0.1",0),Database(tmp_path/"db.sqlite3"),"Test-Local-Password-2026!")
+    server._test_token=server.auth.login("Test-Local-Password-2026!")
     thread=threading.Thread(target=server.serve_forever,daemon=True)
     thread.start()
     try:
@@ -20,7 +21,9 @@ def service(tmp_path):
 
 def call(server,method,path,content=None,headers=None):
     client=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=5)
-    client.request(method,path,body=content,headers=headers or {})
+    headers=dict(headers or {})
+    headers.setdefault("Cookie", "abhayam_session=" + server._test_token)
+    client.request(method,path,body=content,headers=headers)
     reply=client.getresponse()
     data=reply.read()
     status=reply.status

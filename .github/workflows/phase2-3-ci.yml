@@ -1,0 +1,38 @@
+name: Phase 2.3 Local authentication and access control tests
+
+on:
+  push:
+    paths:
+      - 'backend/phase2/**'
+      - 'web/poc06/**'
+      - 'pocs/poc07_local_integration/server.py'
+      - 'pocs/poc10_demo/server.py'
+      - '.github/workflows/phase2-3-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/phase2/**'
+      - 'web/poc06/**'
+      - 'pocs/poc07_local_integration/server.py'
+      - 'pocs/poc10_demo/server.py'
+      - '.github/workflows/phase2-3-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  authenticated-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install 'pytest>=8,<10'
+      - run: python -m compileall -q backend/phase2
+      - run: python -m pytest -q backend/phase2/tests
+      - run: node --check web/poc06/app.js && node --check web/poc06/auth-ui.js && node --check web/poc06/persistence.js
+      - run: node --test web/poc06/tests/*.test.js

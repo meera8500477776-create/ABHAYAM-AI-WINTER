@@ -23,7 +23,8 @@ def db(tmp_path):
 
 @pytest.fixture
 def api(db):
-    server = APIServer(("127.0.0.1", 0), db)
+    server = APIServer(("127.0.0.1", 0), db, "Test-Local-Password-2026!")
+    server._test_token = server.auth.login("Test-Local-Password-2026!")
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -37,6 +38,7 @@ def api(db):
 def call(server, method, path, data=None, extra=None):
     conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
     headers = dict(extra or {})
+    headers.setdefault("Cookie", "abhayam_session=" + server._test_token)
     body = None
     if data is not None:
         body = json.dumps(data).encode("utf-8")
@@ -208,7 +210,7 @@ def test_invalid_query(api, limit):
 
 def test_api_requires_loopback_bind(db):
     with pytest.raises(ValueError):
-        APIServer(("0.0.0.0", 0), db)
+        APIServer(("0.0.0.0", 0), db, "Test-Local-Password-2026!")
 
 
 def test_no_private_audio_columns(db):

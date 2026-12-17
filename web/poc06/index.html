@@ -25,7 +25,7 @@
     </aside>
     <main id="main">
       <header class="top">
-        <div><span class="eyebrow">WINTER HACKATHON • POC-09</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
+        <div><span class="eyebrow">WINTER HACKATHON • PHASE 2.3</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
         <span class="pill offline"><span class="dot"></span> Offline/local demo</span>
       </header>
       <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
@@ -78,14 +78,24 @@
           <p class="hint">Settings reset when the page is reloaded. Alert history remains only in memory.</p>
         </section>
       </div>
+      <section id="local-account" class="panel" aria-labelledby="account-title">
+        <div class="section-head"><div><span class="eyebrow">PHASE 2.3 · ACCESS CONTROL</span><h2 id="account-title">Local data sign-in</h2><p>Sign in to access stored alerts and preferences. Your password stays on this computer.</p></div></div>
+        <form id="login-form">
+          <label for="login-password"><strong>Local password</strong></label>
+          <div class="preview-actions"><input id="login-password" type="password" autocomplete="current-password" minlength="12" maxlength="256" required>
+          <button id="auth-login" type="submit" class="button secondary">Sign in</button></div>
+        </form>
+        <div class="preview-actions"><button type="button" id="auth-logout" class="button ghost" disabled>Sign out</button></div>
+        <p id="auth-status" role="status" aria-live="polite" class="hint">Checking local sign-in.</p>
+      </section>
       <section id="saved-data" class="panel" aria-labelledby="saved-title">
         <div class="section-head"><div><span class="eyebrow">PHASE 2.2 · PRIVACY</span><h2 id="saved-title">Local data controls</h2><p>Saving is off by default. Data stays in a SQLite file on this computer, not in the cloud.</p></div></div>
-        <div class="setting"><div><strong>Save future alerts to this computer</strong><p>Only event names, model scores and acknowledgements; never microphone audio. Switching off stops future saving but does not delete earlier records.</p></div><label class="switch"><input type="checkbox" id="save-history"><span>Enable</span></label></div>
+        <div class="setting"><div><strong>Save future alerts to this computer</strong><p>Only event names, model scores and acknowledgements; never microphone audio. Switching off stops future saving but does not delete earlier records.</p></div><label class="switch"><input type="checkbox" id="save-history" disabled><span>Enable</span></label></div>
         <div class="preview-actions">
           <button id="restore-alerts" class="button secondary" type="button" disabled>Restore saved alerts</button>
-          <button id="delete-saved" class="button ghost" type="button">Delete saved alerts</button>
+          <button id="delete-saved" class="button ghost" type="button" disabled>Delete saved alerts</button>
         </div>
-        <div class="setting"><div><strong>Save accessibility preferences</strong><p>Stores only high-contrast, large-text and vibration switches. Separate opt-in from alert history.</p></div><label class="switch"><input type="checkbox" id="save-preferences"><span>Enable</span></label></div>
+        <div class="setting"><div><strong>Save accessibility preferences</strong><p>Stores only high-contrast, large-text and vibration switches. Separate opt-in from alert history.</p></div><label class="switch"><input type="checkbox" id="save-preferences" disabled><span>Enable</span></label></div>
         <div class="preview-actions"><button id="restore-preferences" class="button secondary" type="button" disabled>Restore saved preferences</button></div>
         <p id="storage-status" role="status" aria-live="polite" class="hint">Nothing is being saved by this page. Use the Phase 2 same-origin local server to enable SQLite persistence.</p>
       </section>

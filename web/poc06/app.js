@@ -1,3 +1,4 @@
+import {initializeAuth} from "./auth-ui.js";
 import {saveAlert, loadAlerts, acknowledgeSaved, deleteSavedAlerts, saveSettings, loadSettings, STORAGE_MESSAGE} from "./persistence.js";
 import {checkLocalService, friendlyConnectionError} from "./connection.js";
 import {classifyFile} from "./live.js";
@@ -272,6 +273,23 @@ $("check-connection").addEventListener("click",async()=>{
   } finally {button.disabled=false;}
 });
 
+
+initializeAuth({onChange:(authenticated)=>{
+  if(!authenticated) {
+    storageHistoryEnabled=false;
+    storageSettingsEnabled=false;
+    $("save-history").checked=false;
+    $("save-preferences").checked=false;
+    $("restore-alerts").disabled=true;
+    $("restore-preferences").disabled=true;
+  }
+  for (const id of ["save-history","save-preferences","delete-saved"]) {
+    $(id).disabled=!authenticated;
+  }
+  storageStatus(authenticated
+    ?"Signed in. Choose what to save; saving is off by default."
+    :"Sign in before using saved data. Unsaved simulator alerts still work.");
+}});
 
 $("save-history").addEventListener("change",()=>{
   storageHistoryEnabled=$("save-history").checked;

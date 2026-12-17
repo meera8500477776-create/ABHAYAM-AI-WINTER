@@ -1,0 +1,31 @@
+name: POC-05 Local sound recognition tests
+
+on:
+  push:
+    paths:
+      - 'pocs/poc05_sound_recognition/**'
+      - 'pocs/poc04_alerts/**'
+      - '.github/workflows/poc05-ci.yml'
+  pull_request:
+    paths:
+      - 'pocs/poc05_sound_recognition/**'
+      - 'pocs/poc04_alerts/**'
+      - '.github/workflows/poc05-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pocs/poc05_sound_recognition/requirements.txt
+      - run: python -m pip install -r pocs/poc05_sound_recognition/requirements.txt
+      - run: python -m pytest -q pocs/poc04_alerts/tests pocs/poc05_sound_recognition/tests
+      - run: python -m compileall -q pocs/poc04_alerts pocs/poc05_sound_recognition

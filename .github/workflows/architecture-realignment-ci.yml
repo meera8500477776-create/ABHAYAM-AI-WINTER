@@ -1,0 +1,39 @@
+name: Architecture realignment React TypeScript FastAPI checks
+on:
+  push:
+    paths:
+      - 'services/api/**'
+      - 'apps/web/**'
+      - '.github/workflows/architecture-realignment-ci.yml'
+  pull_request:
+    paths:
+      - 'services/api/**'
+      - 'apps/web/**'
+      - '.github/workflows/architecture-realignment-ci.yml'
+permissions:
+  contents: read
+jobs:
+  api-and-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python -m pip install -r services/api/requirements-dev.txt
+      - name: Verify FastAPI contract
+        run: python -m pytest -q services/api/tests
+      - name: Install React tooling
+        working-directory: apps/web
+        run: npm install --no-audit --no-fund
+      - name: Verify UI contracts
+        working-directory: apps/web
+        run: npm test
+      - name: Verify TypeScript and production build
+        working-directory: apps/web
+        run: npm run build

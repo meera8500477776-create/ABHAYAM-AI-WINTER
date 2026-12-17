@@ -295,7 +295,12 @@ $("restore-alerts").addEventListener("click",async()=>{
 $("delete-saved").addEventListener("click",async()=>{
   const button=$("delete-saved");
   button.disabled=true;
+  // Stop new saves and drain earlier ones before deleting persisted history.
+  storageHistoryEnabled=false;
+  $("save-history").checked=false;
+  $("restore-alerts").disabled=true;
   try {
+    await Promise.allSettled([...pendingSaves.values()]);
     const result=await deleteSavedAlerts();
     history=history.filter(item=>!item.storedId);
     update();

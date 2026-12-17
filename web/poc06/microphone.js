@@ -119,7 +119,7 @@ export class MicrophoneSession {
         this.onStatus("Monitoring locally · "+this.windows+" windows processed");
       }
     }catch{
-      if(this.state==="active" && generation===this.generation)this.onStatus("A window failed. Monitoring continues; check local model availability.");
+      if(this.state==="active" && generation===this.generation)this.onStatus("Local detector is temporarily unavailable. Check local connection; monitoring can be stopped at any time.");
     }finally{
       if(this.abort===abort)this.abort=null;
       this.busy=false;

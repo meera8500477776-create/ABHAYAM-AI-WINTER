@@ -48,3 +48,13 @@ test("classification transport exception does not leak private information",asyn
    err=>!err.message.includes("private-system-path")
  );
 });
+
+test("simulation-only server is not mistaken for offline failure or real model readiness",async()=>{
+ const result=await checkLocalService(async()=>({
+   ok:true,
+   json:async()=>({status:"demo",mode:"simulation_only"})
+ }));
+ assert.equal(result.ready,false);
+ assert.match(result.message,/Simulation demo is running/);
+ assert.match(result.message,/disabled/);
+});

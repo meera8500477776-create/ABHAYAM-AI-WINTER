@@ -1,0 +1,35 @@
+name: Phase 3.3 Personalized Visual and Haptic Alert QA
+on:
+  push:
+    paths:
+      - 'web/poc06/**'
+      - 'backend/phase2/**'
+      - 'pocs/poc07_local_integration/server.py'
+      - 'pocs/poc10_demo/server.py'
+      - '.github/workflows/phase3-3-ci.yml'
+  pull_request:
+    paths:
+      - 'web/poc06/**'
+      - 'backend/phase2/**'
+      - 'pocs/poc07_local_integration/server.py'
+      - 'pocs/poc10_demo/server.py'
+      - '.github/workflows/phase3-3-ci.yml'
+permissions:
+  contents: read
+jobs:
+  complete-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r pocs/poc05_sound_recognition/requirements.txt
+      - run: python -m compileall -q backend/phase2
+      - run: python -m pytest -q backend/phase2/tests pocs/poc04_alerts/tests pocs/poc05_sound_recognition/tests pocs/poc10_demo/tests
+      - run: node --check web/poc06/app.js && node --check web/poc06/personalization.js
+      - run: node --test web/poc06/tests/*.test.js

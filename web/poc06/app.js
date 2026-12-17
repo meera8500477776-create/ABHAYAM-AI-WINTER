@@ -1,3 +1,4 @@
+import {classifyFile} from "./live.js";
 import {EVENTS,createAlert,addAlert,acknowledge,countUnacknowledged,highestLevel} from "./alerts.js";
 
 const $ = (id) => document.getElementById(id);
@@ -50,10 +51,10 @@ function previewAlert(alert){
   const symbol=make("span","alert-symbol",alert.icon);symbol.setAttribute("aria-hidden","true");
   const content=make("div","alert-copy");
   content.append(make("strong",null,alert.title),make("p",null,alert.detail));
-  content.append(make("small",null,alert.score+"% simulated score • "+alert.level.toUpperCase()+" • "+(alert.acknowledged?"Acknowledged":"Needs acknowledgement")));
+  content.append(make("small",null,alert.score+"% "+(alert.source==="local_model"?"model score (uncalibrated)":"simulated score")+" • "+alert.level.toUpperCase()+" • "+(alert.acknowledged?"Acknowledged":"Needs acknowledgement")));
   card.append(symbol,content);
   nodes.preview.append(card);
-  nodes.status.textContent=alert.acknowledged?"Acknowledged":"Simulated "+alert.level+" event";
+  nodes.status.textContent=alert.acknowledged?"Acknowledged":(alert.source==="local_model"?"Local model: ":"Simulated ")+alert.level+" event";
 }
 function update(){
   nodes.unread.textContent=countUnacknowledged(history)+" alerts";
@@ -71,7 +72,7 @@ function update(){
     const li=make("li","history-item level-"+item.level);
     const icon=make("span","history-icon",item.icon);icon.setAttribute("aria-hidden","true");
     const copy=make("div","history-copy");
-    copy.append(make("strong",null,item.title),make("small",null,new Date(item.timestamp).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" • "+(item.acknowledged?"Acknowledged":"New")+" • "+item.score+"% simulated"));
+    copy.append(make("strong",null,item.title),make("small",null,new Date(item.timestamp).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" • "+(item.acknowledged?"Acknowledged":"New")+" • "+item.score+"% "+(item.source==="local_model"?"model score":"simulated")));
     li.append(icon,copy);
     if(!item.acknowledged) {
       const button=make("button","small-button","Acknowledge");
@@ -116,7 +117,7 @@ nodes.acknowledge.addEventListener("click",()=>{
 nodes.clear.addEventListener("click",()=>{
   history=[];
   update();
-  announce("Simulation history cleared.");
+  announce("Session history cleared.");
 });
 nodes.vibration.addEventListener("change",()=>{
   nodes.haptic.textContent=nodes.vibration.checked?"Vibration enabled where browser/device permits.":"Vibration is off.";
@@ -125,3 +126,42 @@ nodes.vibration.addEventListener("change",()=>{
 nodes.contrast.addEventListener("change",()=>document.body.classList.toggle("high-contrast",nodes.contrast.checked));
 nodes.largeText.addEventListener("change",()=>document.body.classList.toggle("large-text",nodes.largeText.checked));
 update();
+
+const fileForm=$("file-form");
+const fileInput=$("wav-file");
+const fileStatus=$("file-status");
+const classifyButton=$("classify-btn");
+fileForm.addEventListener("submit",async(event)=>{
+  event.preventDefault();
+  const file=fileInput.files?.[0];
+  if(!file){fileStatus.textContent="Choose a WAV file first.";return;}
+  classifyButton.disabled=true;
+  fileStatus.textContent="Running local classification. No microphone is active.";
+  try{
+    const detected=await classifyFile(file);
+    let added=0;
+    for(const item of detected){
+      const before=history;
+      history=addAlert(history,item,Date.now());
+      if(history!==before){
+        added++;
+        maybeVibrate(item.vibration);
+      }
+    }
+    update();
+    fileStatus.textContent=detected.length===0?"No tracked sound events exceeded the model-score threshold.":"Local model returned "+detected.length+" event(s); "+added+" alert(s) shown. Model scores are uncalibrated.";
+    if(added) {
+      const alert=history[0];
+      announce("Local WAV model result: "+alert.title+". "+alert.detail,alert.level==="critical"||alert.level==="high");
+    } else {
+      announce(fileStatus.textContent);
+    }
+  } catch(error){
+    // Do not display arbitrary backend exception text or file contents.
+    fileStatus.textContent=error instanceof TypeError?error.message:"Local classification unavailable. Check the local server and WAV format.";
+    announce(fileStatus.textContent);
+  } finally {
+    classifyButton.disabled=false;
+    fileInput.value="";
+  }
+});

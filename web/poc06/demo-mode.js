@@ -7,7 +7,7 @@ const initialize = () => {
   if (status) status.textContent = "Simulation only · No model loaded";
   const hint = document.querySelector(".disclaimer span:last-child");
   if (hint) hint.textContent = "Demonstration only: buttons show simulated sound alerts. This mode never captures microphone audio, performs AI inference, or makes emergency calls.";
-  for(const id of ["save-history","save-preferences","restore-alerts","restore-preferences","delete-saved"]) {
+  for(const id of ["save-history","save-preferences","restore-alerts","restore-preferences","delete-saved","auth-login","auth-logout","login-password"]) {
     const el=byId(id);if(el) el.disabled=true;
   }
   const storageStatus=byId("storage-status");

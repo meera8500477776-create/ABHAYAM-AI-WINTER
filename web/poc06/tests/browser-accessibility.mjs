@@ -44,7 +44,7 @@ try{
   await page.getByRole("link",{name:/Skip to main content/i}).focus();
   assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute("href")),"#main");
   await page.getByRole("link",{name:/Getting started/i}).click();
-  assert.equal(await page.locator('a[href="#getting-started"][aria-current="location"]').count(),1);
+  await page.locator('a[href="#getting-started"][aria-current="location"]').waitFor({state:"attached",timeout:4000});
   await page.getByRole("button",{name:/Simulate.*doorbell/i}).click();
   assert.match(await page.locator("#preview-content").innerText(),/doorbell/i);
   await page.locator("#history-filter").selectOption("unacknowledged");

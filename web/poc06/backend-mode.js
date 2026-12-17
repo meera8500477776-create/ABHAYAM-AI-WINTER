@@ -7,7 +7,7 @@ function initialize() {
   const stat=document.querySelector(".stats .stat strong");
   if(stat) stat.textContent="Simulation + saved history";
   const label=document.querySelector(".top .eyebrow");
-  if(label) label.textContent="WINTER HACKATHON • PHASE 2.2";
+  if(label) label.textContent="WINTER HACKATHON • PHASE 2.3";
   for(const id of ["mic-start","mic-stop","classify-btn","wav-file"]) {
     const node=el(id);
     if(node) node.disabled=true;

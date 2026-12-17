@@ -1,4 +1,5 @@
 import {classifyFile} from "./live.js";
+import {MicrophoneSession} from "./microphone.js";
 import {EVENTS,createAlert,addAlert,acknowledge,countUnacknowledged,highestLevel} from "./alerts.js";
 
 const $ = (id) => document.getElementById(id);
@@ -165,3 +166,46 @@ fileForm.addEventListener("submit",async(event)=>{
     fileInput.value="";
   }
 });
+
+const microphone=new MicrophoneSession({
+  mediaDevices:navigator.mediaDevices,
+  AudioContextClass:window.AudioContext||window.webkitAudioContext,
+  fetcher:(...args)=>fetch(...args),
+  onStatus:message=>{
+    $("mic-status").textContent=message;
+    $("mic-indicator").textContent=microphone.state==="active"?"Microphone active":"Microphone off";
+    $("mic-start").disabled=microphone.state!=="idle";
+    $("mic-stop").disabled=microphone.state==="idle";
+  },
+  onDetections:detected=>{
+    let added=0;
+    for(const item of detected){
+      const before=history;
+      history=addAlert(history,item,Date.now());
+      if(history!==before){added++;maybeVibrate(item.vibration);}
+    }
+    update();
+    if(added){
+      const alert=history[0];
+      announce("Local microphone model result: "+alert.title+". "+alert.detail,
+        alert.level==="critical"||alert.level==="high");
+    }
+  }
+});
+$("mic-start").addEventListener("click",async()=>{
+  $("mic-start").disabled=true;
+  $("mic-stop").disabled=false;
+  try{await microphone.start();}
+  catch{
+    $("mic-status").textContent="Microphone unavailable or permission declined. Check browser permissions and the local model server.";
+    $("mic-start").disabled=false;
+    $("mic-stop").disabled=true;
+  }
+});
+$("mic-stop").addEventListener("click",async()=>{
+  await microphone.stop();
+  $("mic-start").disabled=false;
+  $("mic-stop").disabled=true;
+  $("mic-indicator").textContent="Microphone off";
+});
+window.addEventListener("pagehide",()=>{void microphone.stop();});

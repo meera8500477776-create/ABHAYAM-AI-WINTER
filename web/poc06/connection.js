@@ -18,6 +18,9 @@ export async function checkLocalService(request=fetch) {
   if (!response?.ok) return {ready:false,message:LOCAL_CONNECTION_MESSAGE};
   try {
     const data=await response.json();
+    if (data?.status==="demo" && data?.mode==="simulation_only") {
+      return {ready:false, message:"Simulation demo is running. Real AI sound detection is disabled; use the event simulator above."};
+    }
     if (data?.status==="ready" && data?.mode==="local_model") {
       return {ready:true,message:"Local sound detector is ready on this computer."};
     }

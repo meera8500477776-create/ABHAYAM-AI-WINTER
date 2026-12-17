@@ -26,6 +26,8 @@ ALLOWED_PATHS = {
     "/alerts.js": "alerts.js",
     "/styles.css": "styles.css",
     "/live.js": "live.js",
+    "/connection.js": "connection.js",
+    "/persistence.js": "persistence.js",
     "/microphone.js": "microphone.js",
     "/mic-worklet.js": "mic-worklet.js",
 }

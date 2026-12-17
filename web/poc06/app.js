@@ -1,3 +1,4 @@
+import {saveAlert, loadAlerts, acknowledgeSaved, deleteSavedAlerts, saveSettings, loadSettings, STORAGE_MESSAGE} from "./persistence.js";
 import {checkLocalService, friendlyConnectionError} from "./connection.js";
 import {classifyFile} from "./live.js";
 import {MicrophoneSession} from "./microphone.js";
@@ -13,6 +14,54 @@ const nodes = {
 };
 let history = [];
 let newestId = null;
+
+let storageHistoryEnabled=false;
+let storageSettingsEnabled=false;
+const pendingSaves=new Map();
+function storageStatus(message) {
+  $("storage-status").textContent=message;
+}
+async function maybeSaveAlert(item) {
+  if(!storageHistoryEnabled || !item || item.storedId) return;
+  const key=item.id;
+  const job=saveAlert(item);
+  pendingSaves.set(key,job);
+  try {
+    const stored=await job;
+    history=history.map(row=>row.id===key?{...row,storedId:stored.storedId}:row);
+    const current=history.find(row=>row.id===key);
+    if(current?.acknowledged) await acknowledgeSaved(stored.storedId);
+    if(current) update();
+    storageStatus("Alert stored locally (without audio).");
+  } catch {
+    storageStatus(STORAGE_MESSAGE);
+  } finally {
+    pendingSaves.delete(key);
+  }
+}
+function acknowledgeAlert(id) {
+  const original=history.find(row=>row.id===id);
+  history=acknowledge(history,id);
+  update();
+  announce("Alert acknowledged.");
+  if(original?.storedId) {
+    void acknowledgeSaved(original.storedId).catch(()=>storageStatus(STORAGE_MESSAGE));
+  }
+  // An in-flight save checks the acknowledged flag when it finishes.
+}
+function currentSettings() {
+  return {
+    high_contrast:nodes.contrast.checked,
+    large_text:nodes.largeText.checked,
+    vibration:nodes.vibration.checked
+  };
+}
+function maybeSaveSettings() {
+  if(!storageSettingsEnabled) return;
+  void saveSettings(currentSettings()).then(()=>storageStatus("Accessibility preferences saved locally."))
+    .catch(()=>storageStatus(STORAGE_MESSAGE));
+}
+
 
 function make(tag, className, text) {
   const element=document.createElement(tag);
@@ -79,7 +128,7 @@ function update(){
     if(!item.acknowledged) {
       const button=make("button","small-button","Acknowledge");
       button.type="button";
-      button.addEventListener("click",()=>{history=acknowledge(history,item.id);update();announce("Alert acknowledged.");});
+      button.addEventListener("click",()=>acknowledgeAlert(item.id));
       li.append(button);
     }
     nodes.history.append(li);
@@ -95,6 +144,7 @@ function simulate(event){
   }
   history=next;
   update();
+  void maybeSaveAlert(history[0]);
   maybeVibrate(candidate.vibration);
   announce("Simulation: "+candidate.title+". "+candidate.detail,candidate.level==="critical"||candidate.level==="high");
 }
@@ -111,9 +161,7 @@ for(const [event,rule] of Object.entries(EVENTS)){
 }
 nodes.acknowledge.addEventListener("click",()=>{
   if(newestId){
-    history=acknowledge(history,newestId);
-    update();
-    announce("Latest alert acknowledged.");
+    acknowledgeAlert(newestId);
   }
 });
 nodes.clear.addEventListener("click",()=>{
@@ -122,11 +170,12 @@ nodes.clear.addEventListener("click",()=>{
   announce("Session history cleared.");
 });
 nodes.vibration.addEventListener("change",()=>{
+  maybeSaveSettings();
   nodes.haptic.textContent=nodes.vibration.checked?"Vibration enabled where browser/device permits.":"Vibration is off.";
   if(!nodes.vibration.checked && typeof navigator.vibrate==="function")navigator.vibrate(0);
 });
-nodes.contrast.addEventListener("change",()=>document.body.classList.toggle("high-contrast",nodes.contrast.checked));
-nodes.largeText.addEventListener("change",()=>document.body.classList.toggle("large-text",nodes.largeText.checked));
+nodes.contrast.addEventListener("change",()=>{document.body.classList.toggle("high-contrast",nodes.contrast.checked);maybeSaveSettings();});
+nodes.largeText.addEventListener("change",()=>{document.body.classList.toggle("large-text",nodes.largeText.checked);maybeSaveSettings();});
 update();
 
 const fileForm=$("file-form");
@@ -147,6 +196,7 @@ fileForm.addEventListener("submit",async(event)=>{
       history=addAlert(history,item,Date.now());
       if(history!==before){
         added++;
+        void maybeSaveAlert(history[0]);
         maybeVibrate(item.vibration);
       }
     }
@@ -183,7 +233,7 @@ const microphone=new MicrophoneSession({
     for(const item of detected){
       const before=history;
       history=addAlert(history,item,Date.now());
-      if(history!==before){added++;maybeVibrate(item.vibration);}
+      if(history!==before){added++;void maybeSaveAlert(history[0]);maybeVibrate(item.vibration);}
     }
     update();
     if(added){
@@ -220,4 +270,59 @@ $("check-connection").addEventListener("click",async()=>{
     status.textContent=result.message;
     announce(result.message);
   } finally {button.disabled=false;}
+});
+
+
+$("save-history").addEventListener("change",()=>{
+  storageHistoryEnabled=$("save-history").checked;
+  $("restore-alerts").disabled=!storageHistoryEnabled;
+  storageStatus(storageHistoryEnabled
+    ?"Future alerts will be saved locally. Existing session alerts are not uploaded."
+    :"Alert saving is off. Previously saved records remain until explicitly deleted.");
+});
+$("restore-alerts").addEventListener("click",async()=>{
+  if(!storageHistoryEnabled) return;
+  const button=$("restore-alerts");
+  button.disabled=true;
+  try {
+    const saved=await loadAlerts();
+    history=saved;
+    update();
+    storageStatus("Restored "+saved.length+" saved alerts. This replaces the current in-memory history.");
+  } catch {storageStatus(STORAGE_MESSAGE);}
+  finally {button.disabled=!storageHistoryEnabled;}
+});
+$("delete-saved").addEventListener("click",async()=>{
+  const button=$("delete-saved");
+  button.disabled=true;
+  try {
+    const result=await deleteSavedAlerts();
+    history=history.filter(item=>!item.storedId);
+    update();
+    storageStatus("Deleted "+result.deleted+" saved alert(s) from local SQLite. Unsaved session alerts remain.");
+  } catch {storageStatus(STORAGE_MESSAGE);}
+  finally {button.disabled=false;}
+});
+$("save-preferences").addEventListener("change",()=>{
+  storageSettingsEnabled=$("save-preferences").checked;
+  $("restore-preferences").disabled=!storageSettingsEnabled;
+  storageStatus(storageSettingsEnabled
+    ?"Future accessibility setting changes will be saved locally."
+    :"Preference saving is off. Previously saved settings remain until changed.");
+});
+$("restore-preferences").addEventListener("click",async()=>{
+  if(!storageSettingsEnabled) return;
+  const button=$("restore-preferences");
+  button.disabled=true;
+  try {
+    const saved=await loadSettings();
+    nodes.contrast.checked=saved.high_contrast;
+    nodes.largeText.checked=saved.large_text;
+    nodes.vibration.checked=saved.vibration;
+    document.body.classList.toggle("high-contrast",saved.high_contrast);
+    document.body.classList.toggle("large-text",saved.large_text);
+    nodes.haptic.textContent=saved.vibration?"Vibration enabled where supported.":"Vibration is off.";
+    storageStatus("Saved accessibility preferences restored.");
+  } catch {storageStatus(STORAGE_MESSAGE);}
+  finally {button.disabled=!storageSettingsEnabled;}
 });

@@ -7,6 +7,11 @@ const initialize = () => {
   if (status) status.textContent = "Simulation only · No model loaded";
   const hint = document.querySelector(".disclaimer span:last-child");
   if (hint) hint.textContent = "Demonstration only: buttons show simulated sound alerts. This mode never captures microphone audio, performs AI inference, or makes emergency calls.";
+  for(const id of ["save-history","save-preferences","restore-alerts","restore-preferences","delete-saved"]) {
+    const el=byId(id);if(el) el.disabled=true;
+  }
+  const storageStatus=byId("storage-status");
+  if(storageStatus) storageStatus.textContent="Saving disabled in simulation-only mode. Use the Phase 2 local API server.";
   for (const id of ["mic-start", "mic-stop", "classify-btn", "wav-file"]) {
     const element = byId(id);
     if (element) element.disabled = true;

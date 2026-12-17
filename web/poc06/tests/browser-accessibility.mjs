@@ -23,7 +23,8 @@ async function ready(){
 try{
   await ready();
   browser=await chromium.launch({headless:true});
-  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  const desktopContext=await browser.newContext({viewport:{width:1280,height:800}});
+  const page=await desktopContext.newPage();
   await page.goto(ORIGIN,{waitUntil:"domcontentloaded",timeout:20000});
   await page.locator("#getting-started").waitFor({state:"visible",timeout:10000});
   await page.locator("#experience-mode").getByText("Simulation only",{exact:true}).waitFor({timeout:10000});
@@ -52,7 +53,8 @@ try{
   await page.locator("#preview-presentation").click();
   assert.match(await page.locator("#personalization-result").innerText(),/VISUAL SAMPLE ONLY/);
 
-  const mobile=await browser.newPage({viewport:{width:320,height:700},deviceScaleFactor:1});
+  const mobileContext=await browser.newContext({viewport:{width:320,height:700},deviceScaleFactor:1});
+  const mobile=await mobileContext.newPage();
   await mobile.goto(ORIGIN,{waitUntil:"domcontentloaded",timeout:20000});
   const overflow=await mobile.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
   assert.equal(overflow,false,"320px mobile view must not have horizontal page overflow");

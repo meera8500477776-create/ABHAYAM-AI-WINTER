@@ -65,7 +65,18 @@ class LocalHandler(BaseHTTPRequestHandler):
         self._headers(code, "application/json; charset=utf-8", len(payload))
         self.wfile.write(payload)
 
+    def _local_host(self) -> bool:
+        """Reject DNS rebinding and arbitrary Host headers."""
+        host = self.headers.get("Host", "")
+        return host in {
+            f"127.0.0.1:{self.server.server_port}",
+            f"localhost:{self.server.server_port}",
+        }
+
     def do_GET(self):
+        if not self._local_host():
+            self._json(403, {"error": "Untrusted host"})
+            return
         name = ALLOWED_PATHS.get(urlsplit(self.path).path)
         if name is None or "?" in self.path or "#" in self.path:
             self._json(404, {"error": "Not found"})
@@ -80,6 +91,9 @@ class LocalHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
+        if not self._local_host():
+            self._json(403, {"error": "Untrusted host"})
+            return
         if self.path != "/api/classify":
             self._json(404, {"error": "Not found"})
             return

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 WEB_ROOT = Path(__file__).resolve().parents[2] / "web" / "poc06"
 ASSETS = {
     "/": "index.html", "/index.html": "index.html",
-    "/app.js": "app.js", "/alerts.js": "alerts.js",
+    "/app.js": "app.js", "/history-filters.js": "history-filters.js", "/alerts.js": "alerts.js",
     "/live.js": "live.js", "/connection.js": "connection.js", "/persistence.js": "persistence.js",
     "/microphone.js": "microphone.js", "/mic-worklet.js": "mic-worklet.js",
     "/styles.css": "styles.css", "/demo-mode.js": "demo-mode.js", "/auth-ui.js": "auth-ui.js",

@@ -34,3 +34,49 @@ footer{font-size:11px;color:#8d95ac;padding:5px 0 20px;text-align:center;line-he
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.event-button{transition:none}.event-button:hover{transform:none}}
 
 .file-form{display:flex;flex-wrap:wrap;align-items:end;gap:16px;padding:18px;background:#fafaff;border:1px solid #e8e8f6;border-radius:14px}.file-form label{display:grid;gap:5px;font-size:13px;font-weight:700;flex:1;min-width:210px}.file-form label small{font-weight:500;color:#727d98}.file-form input{max-width:100%;font-size:13px}.file-form .button{align-self:center}
+
+/* Phase 3.1: keyboard and touch-first accessibility polish. */
+.skip-alerts:focus{top:64px}
+.history-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:8px}
+.history-toolbar label{font-size:14px;font-weight:750;color:#292e50}
+.history-toolbar select{min-height:44px;max-width:100%;border:2px solid #646a8a;border-radius:10px;padding:8px 12px;background:#fff;color:#171c3b;font:inherit}
+.history-filter-status{margin:0 0 14px;color:#424968;font-size:13px;line-height:1.5}
+.back-top{display:inline-flex;padding:12px 0;font-weight:750;color:#4530a7;text-underline-offset:3px}
+button,.small-button,.nav,.switch input{touch-action:manipulation}
+.button,.small-button{min-height:44px}
+.nav{min-height:44px}
+.event-button{min-height:125px}
+input[type="password"],input[type="file"]{min-height:44px;min-width:0}
+.history-copy{overflow-wrap:anywhere}
+.preview-actions{flex-wrap:wrap}
+.alert-copy{min-width:0;overflow-wrap:anywhere}
+.alert-display.level-critical .alert-copy strong{color:#831313}
+.alert-display.level-high .alert-copy strong{color:#704001}
+.history-item.level-critical .history-copy strong{color:#831313}
+.history-item.level-high .history-copy strong{color:#704001}
+:focus-visible{outline:3px solid #5a29ca;outline-offset:4px}
+.high-contrast .nav{color:#fff}
+.high-contrast .history-filter-status,.high-contrast .setting p,.high-contrast .history-copy small{color:#141827}
+.large-text .history-copy small,.large-text .hint,.large-text .setting p{font-size:1rem}
+.large-text .event-button strong,.large-text .nav,.large-text .button,.large-text .small-button{font-size:1rem}
+@media(max-width:720px){
+  main{padding:20px 14px}
+  .sidebar{position:relative}
+  .stats{gap:10px}
+  .event-button{min-height:112px}
+  .top{margin-bottom:16px}
+  .history-toolbar{align-items:stretch}
+  .history-toolbar select{flex:1;min-width:180px}
+  .setting{align-items:flex-start}
+}
+@media(max-width:360px){
+  .events{grid-template-columns:1fr}
+  .event-button{min-height:80px}
+  .section-head{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+.alert-summary{margin:0 0 18px;padding:13px 17px;border:2px solid #aea4dd;border-radius:12px;background:#f7f4ff;color:#2c245d;font-size:15px;font-weight:800;line-height:1.45}
+.high-contrast .alert-summary{background:#fff;color:#111;border-color:#111}

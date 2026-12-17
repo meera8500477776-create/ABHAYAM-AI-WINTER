@@ -1,0 +1,15 @@
+# ABHAYAM AI — Phase 3: Full Frontend and Accessibility Design
+
+Phase 3 is **under development**, not yet complete.
+
+## Milestones
+1. **3.1 Accessible dashboard foundation (this PR):** refine mobile responsiveness, enlarged keyboard/touch targets, skip navigation, reduced-motion behavior, priority summaries, history filtering, and automated regression checks.
+2. **3.2 Frontend information architecture:** clearer navigation, distinct monitoring/simulation modes, onboarding, and user-friendly empty/error states.
+3. **3.3 Personalized visual/haptic alerts:** settings preview, captions and enhanced alert priority display without reliance on color or sound alone.
+4. **3.4 Accessibility QA:** manual keyboard testing; screen readers such as NVDA/TalkBack; contrast, zoom, mobile and assistive-tech verification.
+5. **3.5 Integrated frontend polish:** browser-level end-to-end tests, final design audit and real-device testing checklist.
+
+## Phase 3.1 test boundaries
+CI tests history filter logic, visible markup hooks, static asset serving and existing Python/JavaScript behavior. **Passing tests do not prove WCAG compliance** or correct behavior with actual screen readers, physical vibration or microphone hardware. A live model is not installed or verified in CI.
+
+Use any supported local frontend entrypoint inherited from Phases 1–2. Simulation and SQLite modes remain available; model-enabled mode requires a separately installed YAMNet.

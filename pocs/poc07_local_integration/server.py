@@ -22,7 +22,7 @@ MAX_BODY = SAMPLE_RATE * MAX_SECONDS * 2 + 4096
 ALLOWED_PATHS = {
     "/": "index.html",
     "/index.html": "index.html",
-    "/app.js": "app.js",
+    "/app.js": "app.js", "/history-filters.js": "history-filters.js",
     "/alerts.js": "alerts.js",
     "/styles.css": "styles.css",
     "/live.js": "live.js",

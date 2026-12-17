@@ -29,6 +29,7 @@ ALLOWED_PATHS = {
     "/connection.js": "connection.js",
     "/persistence.js": "persistence.js",
     "/auth-ui.js": "auth-ui.js",
+    "/onboarding.js": "onboarding.js",
     "/microphone.js": "microphone.js",
     "/mic-worklet.js": "mic-worklet.js",
 }

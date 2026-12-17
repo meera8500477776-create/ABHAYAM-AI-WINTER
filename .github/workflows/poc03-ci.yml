@@ -1,0 +1,23 @@
+name: POC-03 Polly offline tests
+on:
+  push:
+    paths:
+      - 'pocs/poc03_polly/**'
+      - '.github/workflows/poc03-ci.yml'
+  pull_request:
+    paths:
+      - 'pocs/poc03_polly/**'
+      - '.github/workflows/poc03-ci.yml'
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r pocs/poc01_aws_foundation/requirements.txt
+      - run: python -m pytest -q pocs/poc03_polly/tests

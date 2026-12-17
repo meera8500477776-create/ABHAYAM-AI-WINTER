@@ -130,3 +130,15 @@ def test_get_has_content_security_policy(server):
     status, headers, _ = call(server[0], "GET", "/")
     assert status == 200
     assert "connect-src 'self'" in headers["Content-Security-Policy"]
+
+def test_rejects_untrusted_host_header(server):
+    local, fake = server
+    code, _, _ = call(local, "POST", "/api/classify", wav_bytes(),
+                      {"Content-Type": "audio/wav", "Host": "attacker.example"})
+    assert code == 403
+    assert fake.calls == 0
+
+
+def test_rejects_untrusted_host_on_static_assets(server):
+    code, _, _ = call(server[0], "GET", "/", headers={"Host": "attacker.example"})
+    assert code == 403

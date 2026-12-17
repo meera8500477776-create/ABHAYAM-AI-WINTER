@@ -1,0 +1,30 @@
+name: Phase 2.4 Database migrations retention and recovery tests
+
+on:
+  push:
+    paths:
+      - 'backend/phase2/**'
+      - '.github/workflows/phase2-4-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/phase2/**'
+      - '.github/workflows/phase2-4-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  database-migration-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        run: python -m pip install 'pytest>=8,<10'
+      - name: Check Python syntax
+        run: python -m compileall -q backend/phase2
+      - name: Test authentication, legacy upgrades, retention, backups and concurrent writes
+        run: python -m pytest -q backend/phase2/tests

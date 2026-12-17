@@ -22,7 +22,7 @@ ASSETS = {
     "/styles.css": "styles.css", "/app.js": "app.js",
     "/alerts.js": "alerts.js", "/live.js": "live.js",
     "/connection.js": "connection.js", "/microphone.js": "microphone.js",
-    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js", "/backend-mode.js": "backend-mode.js",
+    "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js", "/backend-mode.js": "backend-mode.js", "/auth-ui.js": "auth-ui.js",
 }
 MIME = {".html": "text/html; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",

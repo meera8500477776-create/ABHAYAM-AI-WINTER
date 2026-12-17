@@ -1,0 +1,30 @@
+name: POC-01 AWS foundation tests
+
+on:
+  push:
+    paths:
+      - 'pocs/poc01_aws_foundation/**'
+      - 'pocs/__init__.py'
+      - '.github/workflows/poc01-ci.yml'
+  pull_request:
+    paths:
+      - 'pocs/poc01_aws_foundation/**'
+      - 'pocs/__init__.py'
+      - '.github/workflows/poc01-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pocs/poc01_aws_foundation/requirements.txt
+      - run: python -m pip install -r pocs/poc01_aws_foundation/requirements.txt
+      - run: python -m pytest -q pocs/poc01_aws_foundation/tests

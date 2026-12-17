@@ -1,0 +1,55 @@
+name: POC-06 Accessible web dashboard tests
+
+on:
+  push:
+    paths:
+      - 'web/poc06/**'
+      - '.github/workflows/poc06-ci.yml'
+  pull_request:
+    paths:
+      - 'web/poc06/**'
+      - '.github/workflows/poc06-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  web-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JS syntax
+        run: |
+          node --check web/poc06/alerts.js
+          node --check web/poc06/app.js
+      - name: Run simulator logic tests
+        run: node --test web/poc06/tests/*.test.js
+      - name: Static HTML sanity checks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import html.parser
+          root=Path("web/poc06")
+          class TagCheck(html.parser.HTMLParser):
+              def __init__(self): super().__init__();self.ids=set()
+              def handle_starttag(self, tag, attrs):
+                  for key,val in attrs:
+                      if key=="id":
+                          assert val not in self.ids, "duplicate id: "+val
+                          self.ids.add(val)
+          doc=(root/"index.html").read_text(encoding="utf-8")
+          parser=TagCheck()
+          parser.feed(doc)
+          required={"main","simulator","preview","history","settings","announcement","urgent-announcement","vibration","large-text","contrast"}
+          assert required<=parser.ids
+          assert "role=\"alert\"" in doc
+          assert "aria-live=\"polite\"" in doc
+          assert "Demonstration only" in doc
+          assert "http://" not in doc and "https://" not in doc
+          assert "@import" not in (root/"styles.css").read_text()
+          print("HTML accessibility hooks and offline assets: OK")
+          PY

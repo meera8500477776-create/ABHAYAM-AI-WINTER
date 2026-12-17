@@ -2,6 +2,7 @@
 // stays a separate optional integration, never faked by the database server.
 function initialize() {
   const el=id=>document.getElementById(id);
+  window.dispatchEvent(new CustomEvent("abhayam:mode",{detail:{mode:"database"}}));
   const pill=document.querySelector(".pill.offline");
   if(pill) pill.textContent="Local SQLite dashboard · Sound detector not connected";
   const stat=document.querySelector(".stats .stat strong");

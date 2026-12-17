@@ -6,7 +6,7 @@ Phase 3 is **under development**, not yet complete.
 1. **3.1 Accessible dashboard foundation (this PR):** refine mobile responsiveness, enlarged keyboard/touch targets, skip navigation, reduced-motion behavior, priority summaries, history filtering, and automated regression checks.
 2. **3.2 Frontend information architecture (implemented):** clearer navigation, truthful simulation/SQLite/AI mode descriptions, 3-step onboarding, and user-friendly guidance with safe fallback.
 3. **3.3 Personalized visual/haptic alerts (implemented):** session-only gentle/standard/strong vibration profiles, standard/bold visual presentation, priority labels and safe preview without microphones or saved events. Real haptic device testing remains pending.
-4. **3.4 Accessibility QA:** manual keyboard testing; screen readers such as NVDA/TalkBack; contrast, zoom, mobile and assistive-tech verification.
+4. **3.4 Automated accessibility QA (implemented):** Chromium axe WCAG-tagged smoke scans, keyboard navigation, narrow viewport reflow and contrast/readability fixes. **Manual** NVDA/TalkBack, zoom, device haptics and assistive-tech verification are still required; see `PHASE-3-4-ACCESSIBILITY-QA.md`.
 5. **3.5 Integrated frontend polish:** browser-level end-to-end tests, final design audit and real-device testing checklist.
 
 ## Phase 3.1 test boundaries

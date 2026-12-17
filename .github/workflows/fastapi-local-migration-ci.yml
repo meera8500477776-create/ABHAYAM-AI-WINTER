@@ -21,6 +21,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r services/api/requirements-dev.txt
+      - run: python -m pip install -r services/api/requirements-dev.txt -r pocs/poc05_sound_recognition/requirements.txt
       - run: python -m compileall -q services/api backend/phase2
       - run: python -m pytest -q services/api/tests backend/phase2/tests

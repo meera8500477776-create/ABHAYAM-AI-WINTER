@@ -7,10 +7,10 @@ This is **Phase 2, first backend milestone**, not the whole phase. It adds an of
 From the repository root, with Python 3.11+:
 
 ```bash
-python -m backend.phase2.api --db data/abhayam.sqlite3 --port 8766
+$env:ABHAYAM_LOCAL_PASSWORD = Read-Host "Choose a long local password"\npython -m backend.phase2.api --db data/abhayam.sqlite3 --port 8766
 ```
 
-This listens **only on 127.0.0.1:8766**. No cloud, AWS, login, microphone, network discovery, or external packages are needed. The DB is created automatically and should never be committed.
+This listens **only on 127.0.0.1:8766**, and now requires local password sign-in before saved-data access. No cloud, AWS, login, microphone, network discovery, or external packages are needed. The DB is created automatically and should never be committed.
 
 ## API
 
@@ -41,8 +41,8 @@ Allowed sources: `simulation` or `local_model`. The latter is merely a label sup
 - Stores only event label, score, caller-provided source, timestamp, acknowledgment, and three boolean accessibility preferences. No raw audio or user identities.
 - Maximum 200 retained alerts; local delete-history endpoint provided.
 - Cross-origin browser writes and untrusted Host headers are rejected. No CORS headers.
-- **No accounts, authentication, TLS, permissions system or remote access.** Run only on your own trusted machine; any local process can access it.
-- This API is currently separate from the POC-06 dashboard; connecting it with explicit data-saving consent and optional local authentication is the next Phase 2 sub-milestone.
+- **Local single-user password sessions exist; no multiuser accounts, TLS, role permissions or remote access.** Run only on your own trusted machine; any local process can access it.
+- The dashboard and SQLite API are served from this same origin, with explicit saving consent and local password sign-in (Phase 2.2–2.3). A single sound-model/database gateway remains pending.
 - SQLite storage is a proof-of-concept foundation; future work needs migrations, backups, encryption/key management if sensitive records are added, multiuser auth and retention settings.
 - Not an emergency warning or dispatch system.
 

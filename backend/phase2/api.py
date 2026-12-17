@@ -19,7 +19,7 @@ MAX_REQUEST_BYTES = 2048
 WEB_ROOT = Path(__file__).resolve().parents[2] / "web" / "poc06"
 ASSETS = {
     "/": "index.html", "/index.html": "index.html",
-    "/styles.css": "styles.css", "/app.js": "app.js",
+    "/styles.css": "styles.css", "/app.js": "app.js", "/history-filters.js": "history-filters.js",
     "/alerts.js": "alerts.js", "/live.js": "live.js",
     "/connection.js": "connection.js", "/microphone.js": "microphone.js",
     "/mic-worklet.js": "mic-worklet.js", "/persistence.js": "persistence.js", "/backend-mode.js": "backend-mode.js", "/auth-ui.js": "auth-ui.js",

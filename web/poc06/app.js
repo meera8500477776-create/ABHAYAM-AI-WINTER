@@ -1,3 +1,4 @@
+import "./onboarding.js";
 import {filterHistory,describeHistoryFilter,describeAlertStatus} from "./history-filters.js";
 import {initializeAuth} from "./auth-ui.js";
 import {saveAlert, loadAlerts, acknowledgeSaved, deleteSavedAlerts, saveSettings, loadSettings, STORAGE_MESSAGE} from "./persistence.js";

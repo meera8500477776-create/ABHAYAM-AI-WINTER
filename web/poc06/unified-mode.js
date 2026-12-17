@@ -1,6 +1,7 @@
 // Injected only by the Phase 2.5 authenticated + locally installed YAMNet server.
 function initialize() {
   const el = id => document.getElementById(id);
+  window.dispatchEvent(new CustomEvent("abhayam:mode",{detail:{mode:"local_model"}}));
   const pill = document.querySelector(".pill.offline");
   if(pill) pill.textContent="Local AI + SQLite · Model required";
   const label = document.querySelector(".top .eyebrow");

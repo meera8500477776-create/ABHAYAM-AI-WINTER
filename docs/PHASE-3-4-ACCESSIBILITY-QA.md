@@ -13,6 +13,7 @@ The smoke test **does not** enable microphone or AWS/cloud access, write user au
 - Visible keyboard focus rings on links, buttons, selects, form inputs and the details disclosure.
 - Narrow-screen reflow at 320px, flex-wrapped controls, and forced-colors borders.
 - Preserve explanatory priority text and simulated-versus-real model distinctions; no color-only alerts.
+- **Confirmed finding:** Chromium axe reported footer text contrast of 2.79:1 against the page background; updated footer foreground to a darker color and reran the accessibility scan.
 
 ## Manual testing matrix — NOT YET EXECUTED
 Test with consented participants where possible. Log actual browser/device/OS version, steps, expected vs observed, screenshot (without private data), defect severity, tester and date.

@@ -23,6 +23,8 @@ This listens **only on 127.0.0.1:8766**, and now requires local password sign-in
 | DELETE | `/api/v1/alerts` | Delete all alert history |
 | GET | `/api/v1/preferences` | Read accessibility preferences |
 | PUT | `/api/v1/preferences` | Save accessibility preferences |
+| GET | `/api/v1/retention` | Read retention days (default 30) |
+| PUT | `/api/v1/retention` | Set 1–365-day retention |
 
 Example with curl:
 
@@ -39,7 +41,7 @@ Allowed sources: `simulation` or `local_model`. The latter is merely a label sup
 ## Privacy & current limits
 
 - Stores only event label, score, caller-provided source, timestamp, acknowledgment, and three boolean accessibility preferences. No raw audio or user identities.
-- Maximum 200 retained alerts; local delete-history endpoint provided.
+- Maximum 200 retained alerts; configurable 1–365-day age retention (default 30), with local delete-history endpoint.
 - Cross-origin browser writes and untrusted Host headers are rejected. No CORS headers.
 - **Local single-user password sessions exist; no multiuser accounts, TLS, role permissions or remote access.** Run only on your own trusted machine; any local process can access it.
 - The dashboard and SQLite API are served from this same origin, with explicit saving consent and local password sign-in (Phase 2.2–2.3). A single sound-model/database gateway remains pending.
@@ -54,3 +56,5 @@ python -m pytest -q backend/phase2/tests
 ```
 
 Tests use temporary SQLite databases and a local ephemeral HTTP port.
+
+See [Phase 2.4 migration and backup/restore runbook](../../docs/PHASE-2-4-DB-RECOVERY.md).

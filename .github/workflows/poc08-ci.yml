@@ -1,0 +1,31 @@
+name: POC-08 opt-in microphone pipeline tests
+
+on:
+  push:
+    paths:
+      - 'web/poc06/**'
+      - 'pocs/poc07_local_integration/**'
+      - '.github/workflows/poc08-ci.yml'
+  pull_request:
+    paths:
+      - 'web/poc06/**'
+      - 'pocs/poc07_local_integration/**'
+      - '.github/workflows/poc08-ci.yml'
+permissions:
+  contents: read
+jobs:
+  mic-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r pocs/poc05_sound_recognition/requirements.txt
+      - run: python -m pytest -q pocs/poc07_local_integration/tests
+      - run: node --check web/poc06/app.js && node --check web/poc06/microphone.js && node --check web/poc06/mic-worklet.js
+      - run: node --test web/poc06/tests/*.test.js

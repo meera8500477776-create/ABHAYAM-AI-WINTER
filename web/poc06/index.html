@@ -21,7 +21,7 @@
         <a href="#history" class="nav">◷ <span>Alert history</span></a>
         <a href="#settings" class="nav">⚙ <span>Accessibility settings</span></a>
       </nav>
-      <div class="sidebar-note"><strong>Privacy-first prototype</strong><p>No microphone, location or cloud service is used. File classification runs on your local computer only.</p></div>
+      <div class="sidebar-note"><strong>Privacy-first prototype</strong><p>The microphone is off by default and requires explicit permission. Audio is classified locally.</p></div>
     </aside>
     <main id="main">
       <header class="top">
@@ -30,7 +30,7 @@
       </header>
       <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
       <section class="stats" aria-label="Dashboard summary">
-        <div class="stat"><span class="stat-icon" aria-hidden="true">◉</span><span class="stat-label">Detection status</span><strong>Simulator only</strong><small>No continuous audio monitoring</small></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">◉</span><span class="stat-label">Detection status</span><strong>Simulator only</strong><small>Off unless manually started</small></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true">♢</span><span class="stat-label">Unacknowledged</span><strong id="unread-count">0 alerts</strong><small>From this browser session</small></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true">♡</span><span class="stat-label">Your privacy</span><strong>Local session</strong><small>History is not uploaded or saved</small></div>
       </section>
@@ -38,6 +38,15 @@
         <div class="section-head"><div><span class="eyebrow">TRY IT OUT</span><h2 id="sim-title">Sound alert simulator</h2><p>Choose a sample sound event to preview an accessible alert.</p></div><span class="pill">7 events</span></div>
         <div id="event-buttons" class="events" role="group" aria-label="Simulate a sound event"></div>
         <p class="hint">Each button simulates a model score of 92%. This is not a recording or real-world detection.</p>
+      </section>
+      <section class="panel" id="live-microphone" aria-labelledby="microphone-title">
+        <div class="section-head"><div><span class="eyebrow">POC-08 · USER-CONTROLLED MICROPHONE</span><h2 id="microphone-title">Live sound awareness</h2><p>Start only when you choose. Two-second microphone windows are classified on this computer.</p></div><span class="pill" id="mic-indicator">Microphone off</span></div>
+        <div class="preview-actions">
+          <button id="mic-start" class="button secondary" type="button">Start microphone monitoring</button>
+          <button id="mic-stop" class="button ghost" type="button" disabled>Stop microphone</button>
+        </div>
+        <p id="mic-status" class="hint" role="status" aria-live="polite">Microphone is off. Requires a locally installed model; your browser will ask for permission.</p>
+        <p class="hint"><strong>Not an emergency alarm.</strong> Model scores are uncalibrated. Audio is not intentionally stored. Stop monitoring whenever you want; close this tab to stop capture.</p>
       </section>
       <section class="panel" id="local-file" aria-labelledby="file-title">
         <div class="section-head"><div><span class="eyebrow">POC-07 · OPTIONAL REAL MODEL</span><h2 id="file-title">Classify a local WAV recording</h2><p>Explicitly select a recording. The local YAMNet model is required; no microphone is activated.</p></div><span class="pill">Local processing</span></div>
@@ -68,7 +77,7 @@
           <p class="hint">Settings reset when the page is reloaded. Alert history remains only in memory.</p>
         </section>
       </div>
-      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-07 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
+      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-08 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
     </main>
   </div>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

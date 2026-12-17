@@ -22,6 +22,7 @@ const initialize = () => {
   if (fileStatus) fileStatus.textContent = "Audio classification disabled in simulation demo mode. The seven simulator buttons above remain available.";
   const connectionStatus = byId("connection-status");
   if (connectionStatus) connectionStatus.textContent = "Running in demo-only mode; no AI model required.";
+  window.dispatchEvent(new CustomEvent("abhayam:mode",{detail:{mode:"simulation"}}));
   const statusCard = document.querySelector(".stats .stat strong");
   if (statusCard) statusCard.textContent = "Simulation only";
 };

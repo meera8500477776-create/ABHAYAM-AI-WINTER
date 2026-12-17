@@ -17,7 +17,7 @@ ASSETS = {
     "/app.js": "app.js", "/alerts.js": "alerts.js",
     "/live.js": "live.js", "/connection.js": "connection.js",
     "/microphone.js": "microphone.js", "/mic-worklet.js": "mic-worklet.js",
-    "/styles.css": "styles.css",
+    "/styles.css": "styles.css", "/demo-mode.js": "demo-mode.js",
 }
 MIME = {".html": "text/html; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",
@@ -71,6 +71,12 @@ class DemoHandler(BaseHTTPRequestHandler):
         except OSError:
             self._json(500, {"error": "Demo asset unavailable"})
             return
+        if asset_name == "index.html":
+            # Add explicit mode UI only on this simulation server.
+            content = content.replace(
+                b'</head>',
+                b'<script type="module" src="./demo-mode.js"></script></head>',
+            )
         self._reply(200, content, MIME[Path(asset_name).suffix])
 
     def do_POST(self):

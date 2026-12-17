@@ -25,7 +25,7 @@
     </aside>
     <main id="main">
       <header class="top">
-        <div><span class="eyebrow">WINTER HACKATHON • POC-06</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
+        <div><span class="eyebrow">WINTER HACKATHON • POC-09</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
         <span class="pill offline"><span class="dot"></span> Offline/local demo</span>
       </header>
       <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
@@ -55,6 +55,7 @@
           <input id="wav-file" type="file" accept=".wav,audio/wav" required>
           <button type="submit" id="classify-btn" class="button secondary">Classify selected recording</button>
         </form>
+        <div class="preview-actions"><button id="check-connection" class="button ghost" type="button">Check local connection</button><p id="connection-status" class="hint" role="status" aria-live="polite">Connection not checked yet.</p></div>
         <p id="file-status" role="status" aria-live="polite" class="hint">Requires the local POC-07 server and a pretrained model. This feature will not work when index.html is opened directly.</p>
         <p class="hint">Model scores are not probabilities and have not been validated for safety-critical use. Audio is submitted only to your local server and deleted after processing.</p>
       </section>
@@ -77,7 +78,7 @@
           <p class="hint">Settings reset when the page is reloaded. Alert history remains only in memory.</p>
         </section>
       </div>
-      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-08 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
+      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-09 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
     </main>
   </div>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

@@ -1,3 +1,4 @@
+import {friendlyConnectionError} from "./connection.js";
 import {EVENTS, createAlert} from "./alerts.js";
 
 export const MAX_WAV_BYTES = 324096;
@@ -25,13 +26,18 @@ export async function classifyFile(file, request = fetch, now = Date.now()) {
   }
   const bytes = await file.arrayBuffer();
   if (bytes.byteLength !== file.size) throw new TypeError("Incomplete WAV file");
-  const response = await request("/api/classify", {
-    method: "POST",
-    headers: {"Content-Type": "audio/wav"},
-    body: bytes,
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  let response;
+  try {
+    response = await request("/api/classify", {
+      method: "POST",
+      headers: {"Content-Type": "audio/wav"},
+      body: bytes,
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch (error) {
+    throw new Error(friendlyConnectionError(error));
+  }
   if (!response.ok) throw new Error("Local classifier unavailable or file unsupported (HTTP " + response.status + ")");
   return parseDetections(await response.json(), now);
 }

@@ -1,3 +1,4 @@
+import {checkLocalService, friendlyConnectionError} from "./connection.js";
 import {classifyFile} from "./live.js";
 import {MicrophoneSession} from "./microphone.js";
 import {EVENTS,createAlert,addAlert,acknowledge,countUnacknowledged,highestLevel} from "./alerts.js";
@@ -159,7 +160,7 @@ fileForm.addEventListener("submit",async(event)=>{
     }
   } catch(error){
     // Do not display arbitrary backend exception text or file contents.
-    fileStatus.textContent=error instanceof TypeError?error.message:"Local classification unavailable. Check the local server and WAV format.";
+    fileStatus.textContent=error instanceof TypeError?error.message:friendlyConnectionError(error);
     announce(fileStatus.textContent);
   } finally {
     classifyButton.disabled=false;
@@ -197,7 +198,7 @@ $("mic-start").addEventListener("click",async()=>{
   $("mic-stop").disabled=false;
   try{await microphone.start();}
   catch{
-    $("mic-status").textContent="Microphone unavailable or permission declined. Check browser permissions and the local model server.";
+    $("mic-status").textContent="Microphone unavailable or permission declined. Check browser permissions and use Check local connection.";
     $("mic-start").disabled=false;
     $("mic-stop").disabled=true;
   }
@@ -209,3 +210,14 @@ $("mic-stop").addEventListener("click",async()=>{
   $("mic-indicator").textContent="Microphone off";
 });
 window.addEventListener("pagehide",()=>{void microphone.stop();});
+
+$("check-connection").addEventListener("click",async()=>{
+  const button=$("check-connection"), status=$("connection-status");
+  button.disabled=true;
+  status.textContent="Checking the local detector…";
+  try {
+    const result=await checkLocalService();
+    status.textContent=result.message;
+    announce(result.message);
+  } finally {button.disabled=false;}
+});

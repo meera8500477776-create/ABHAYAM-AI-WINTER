@@ -1,3 +1,4 @@
+import {canUseAudio,audioAccessMessage} from "./feature-access.js";
 import {normalizeProfile,vibrationPattern,previewEvent,describePresentation} from "./personalization.js";
 import "./onboarding.js";
 import {filterHistory,describeHistoryFilter,describeAlertStatus} from "./history-filters.js";
@@ -19,6 +20,8 @@ const nodes = {
 let history = [];
 let newestId = null;
 let presentationProfile=normalizeProfile(null);
+let verifiedMode="unavailable";
+let userAuthenticated=false;
 
 let storageHistoryEnabled=false;
 let storageSettingsEnabled=false;
@@ -233,6 +236,10 @@ const fileStatus=$("file-status");
 const classifyButton=$("classify-btn");
 fileForm.addEventListener("submit",async(event)=>{
   event.preventDefault();
+  if(!canUseAudio(verifiedMode,userAuthenticated)){
+    fileStatus.textContent=audioAccessMessage(verifiedMode,userAuthenticated);
+    return;
+  }
   const file=fileInput.files?.[0];
   if(!file){fileStatus.textContent="Choose a WAV file first.";return;}
   classifyButton.disabled=true;
@@ -262,7 +269,7 @@ fileForm.addEventListener("submit",async(event)=>{
     fileStatus.textContent=error instanceof TypeError?error.message:friendlyConnectionError(error);
     announce(fileStatus.textContent);
   } finally {
-    classifyButton.disabled=false;
+    classifyButton.disabled=!canUseAudio(verifiedMode,userAuthenticated);
     fileInput.value="";
   }
 });
@@ -274,7 +281,7 @@ const microphone=new MicrophoneSession({
   onStatus:message=>{
     $("mic-status").textContent=message;
     $("mic-indicator").textContent=microphone.state==="active"?"Microphone active":"Microphone off";
-    $("mic-start").disabled=microphone.state!=="idle";
+    $("mic-start").disabled=microphone.state!=="idle" || !canUseAudio(verifiedMode,userAuthenticated);
     $("mic-stop").disabled=microphone.state==="idle";
   },
   onDetections:detected=>{
@@ -293,6 +300,10 @@ const microphone=new MicrophoneSession({
   }
 });
 $("mic-start").addEventListener("click",async()=>{
+  if(!canUseAudio(verifiedMode,userAuthenticated)){
+    $("mic-status").textContent=audioAccessMessage(verifiedMode,userAuthenticated);
+    return;
+  }
   $("mic-start").disabled=true;
   $("mic-stop").disabled=false;
   try{await microphone.start();}
@@ -304,7 +315,7 @@ $("mic-start").addEventListener("click",async()=>{
 });
 $("mic-stop").addEventListener("click",async()=>{
   await microphone.stop();
-  $("mic-start").disabled=false;
+  $("mic-start").disabled=!canUseAudio(verifiedMode,userAuthenticated);
   $("mic-stop").disabled=true;
   $("mic-indicator").textContent="Microphone off";
 });
@@ -322,7 +333,24 @@ $("check-connection").addEventListener("click",async()=>{
 });
 
 
+function syncAudioControls(){
+  const allowed=canUseAudio(verifiedMode,userAuthenticated);
+  $("mic-start").disabled=!allowed || microphone.state!=="idle";
+  $("classify-btn").disabled=!allowed;
+  $("wav-file").disabled=!allowed;
+  if(!allowed && microphone.state!=="idle")void microphone.stop();
+  if(!allowed){
+    $("mic-status").textContent=audioAccessMessage(verifiedMode,userAuthenticated);
+    $("file-status").textContent=audioAccessMessage(verifiedMode,userAuthenticated);
+  }
+}
+window.addEventListener("abhayam:mode",event=>{
+  verifiedMode=["simulation","database","local_model"].includes(event.detail?.mode)?event.detail.mode:"unavailable";
+  syncAudioControls();
+});
 initializeAuth({onChange:(authenticated)=>{
+  userAuthenticated=authenticated===true;
+  syncAudioControls();
   if(!authenticated) {
     storageHistoryEnabled=false;
     storageSettingsEnabled=false;

@@ -6,6 +6,7 @@ Do not restore while a backend process is using the destination database.
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import os
 import sqlite3
 import tempfile
@@ -20,7 +21,7 @@ class BackupError(RuntimeError):
 
 def _verify(database: Path) -> None:
     try:
-        with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as conn:
+        with closing(sqlite3.connect(f"file:{database}?mode=ro", uri=True)) as conn:
             if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise BackupError("SQLite integrity check failed")
             version = conn.execute("PRAGMA user_version").fetchone()[0]
@@ -49,8 +50,8 @@ def backup(source: str | Path, destination: str | Path) -> Path:
     try:
         os.chmod(temp, 0o600)
         os.close(fd)
-        with sqlite3.connect(f"file:{src}?mode=ro", uri=True) as origin:
-            with sqlite3.connect(temp) as target:
+        with closing(sqlite3.connect(f"file:{src}?mode=ro", uri=True)) as origin:
+            with closing(sqlite3.connect(temp)) as target:
                 origin.backup(target)
         _verify(temp)
         if dest.exists():
@@ -77,10 +78,10 @@ def restore(source: str | Path, destination: str | Path) -> Path:
     try:
         os.chmod(temp, 0o600)
         os.close(fd)
-        with sqlite3.connect(f"file:{src}?mode=ro", uri=True) as origin:
-            with sqlite3.connect(temp) as target:
+        with closing(sqlite3.connect(f"file:{src}?mode=ro", uri=True)) as origin:
+            with closing(sqlite3.connect(temp)) as target:
                 origin.backup(target)
-        with sqlite3.connect(temp) as target:
+        with closing(sqlite3.connect(temp)) as target:
             migrate(target)  # Validate and upgrade a legacy backup in the copied file only.
         _verify(temp)
         if dest.exists():

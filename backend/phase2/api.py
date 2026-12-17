@@ -136,6 +136,9 @@ class APIHandler(BaseHTTPRequestHandler):
             return
         if not self._begin():
             return
+        if parts.path == "/api/v1/retention" and not parts.query:
+            self._respond(200, {"days": self.server.db.get_retention_days()})
+            return
         if parts.path == "/api/v1/preferences" and not parts.query:
             self._respond(200, self.server.db.settings())
             return
@@ -192,6 +195,17 @@ class APIHandler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         if not self._begin(write=True):
+            return
+        if self.path == "/api/v1/retention":
+            try:
+                payload = self._body()
+                if not isinstance(payload, dict) or set(payload) != {"days"}:
+                    raise InputError("Expected retention days")
+                value = self.server.db.set_retention_days(payload["days"])
+            except InputError as exc:
+                self._respond(400, {"error": str(exc)})
+                return
+            self._respond(200, {"days": value})
             return
         if self.path != "/api/v1/preferences":
             self._respond(404, {"error": "Not found"})

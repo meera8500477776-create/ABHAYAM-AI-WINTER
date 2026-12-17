@@ -1,0 +1,43 @@
+name: Phase 3.5 Final frontend integration and browser QA
+on:
+  push:
+    paths:
+      - 'web/poc06/**'
+      - 'backend/phase2/**'
+      - 'pocs/poc07_local_integration/server.py'
+      - 'pocs/poc10_demo/server.py'
+      - '.github/workflows/phase3-5-ci.yml'
+  pull_request:
+    paths:
+      - 'web/poc06/**'
+      - 'backend/phase2/**'
+      - 'pocs/poc07_local_integration/server.py'
+      - 'pocs/poc10_demo/server.py'
+      - '.github/workflows/phase3-5-ci.yml'
+permissions:
+  contents: read
+jobs:
+  all-frontend-and-backend-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r pocs/poc05_sound_recognition/requirements.txt
+      - run: python -m compileall -q backend/phase2
+      - run: python -m pytest -q backend/phase2/tests pocs/poc04_alerts/tests pocs/poc05_sound_recognition/tests pocs/poc10_demo/tests
+      - run: node --check web/poc06/app.js && node --check web/poc06/feature-access.js
+      - run: node --test web/poc06/tests/*.test.js
+      - name: Install browser audit tools
+        run: |
+          npm install --no-save playwright@1.58.2 @axe-core/playwright@4.11.0
+          npx playwright install --with-deps chromium
+      - name: Full simulation dashboard accessibility and navigation checks
+        run: node web/poc06/tests/browser-accessibility.mjs
+      - name: Authenticated SQLite browser flow and axe accessibility scan
+        run: node web/poc06/tests/browser-integrated.mjs

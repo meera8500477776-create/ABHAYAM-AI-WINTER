@@ -10,6 +10,8 @@ import time
 import uuid
 from pathlib import Path
 
+from .migrations import migrate, RETENTION_MIN_DAYS, RETENTION_MAX_DAYS
+
 EVENTS = frozenset({"fire_alarm", "smoke_alarm", "emergency_siren", "car_horn",
                     "doorbell", "knock", "baby_cry"})
 SOURCES = frozenset({"simulation", "local_model"})
@@ -60,23 +62,35 @@ class Database:
 
     def _init(self):
         with self._connect() as conn:
-            conn.executescript("""
-                CREATE TABLE IF NOT EXISTS alerts (
-                    id TEXT PRIMARY KEY,
-                    event TEXT NOT NULL,
-                    score REAL NOT NULL,
-                    source TEXT NOT NULL,
-                    created_at INTEGER NOT NULL,
-                    acknowledged INTEGER NOT NULL DEFAULT 0
-                );
-                CREATE INDEX IF NOT EXISTS alerts_recent ON alerts(created_at DESC, id DESC);
-                CREATE TABLE IF NOT EXISTS settings (
-                    key TEXT PRIMARY KEY,
-                    value INTEGER NOT NULL CHECK(value IN (0, 1))
-                );
-            """)
-            for key, value in DEFAULT_SETTINGS.items():
-                conn.execute("INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)", (key, int(value)))
+            migrate(conn)
+
+    def get_retention_days(self) -> int:
+        with self._connect() as conn:
+            return int(conn.execute("SELECT days FROM retention_policy WHERE id=1").fetchone()[0])
+
+    def set_retention_days(self, days: int) -> int:
+        if type(days) is not int or not RETENTION_MIN_DAYS <= days <= RETENTION_MAX_DAYS:
+            raise InputError("Retention must be 1 to 365 days")
+        with self._connect() as conn:
+            conn.execute("UPDATE retention_policy SET days=? WHERE id=1", (days,))
+        self.cleanup()
+        return days
+
+    def cleanup(self, now: int | None = None) -> int:
+        """Delete expired records and enforce max count, without touching preferences."""
+        current = int(time.time()) if now is None else now
+        if type(current) is not int or current < 0:
+            raise InputError("Invalid cleanup timestamp")
+        with self._connect() as conn:
+            days = conn.execute("SELECT days FROM retention_policy WHERE id=1").fetchone()[0]
+            cutoff = current - int(days) * 86400
+            expired = conn.execute("DELETE FROM alerts WHERE created_at < ?", (cutoff,)).rowcount
+            count_pruned = conn.execute(
+                "DELETE FROM alerts WHERE id NOT IN "
+                "(SELECT id FROM alerts ORDER BY created_at DESC, id DESC LIMIT ?)",
+                (MAX_HISTORY,),
+            ).rowcount
+            return expired + count_pruned
 
     @staticmethod
     def _item(row):
@@ -94,16 +108,13 @@ class Database:
                 "INSERT INTO alerts(id,event,score,source,created_at,acknowledged) VALUES (?,?,?,?,?,0)",
                 (item["id"], item["event"], item["score"], item["source"], item["created_at"]),
             )
-            conn.execute(
-                "DELETE FROM alerts WHERE id NOT IN "
-                "(SELECT id FROM alerts ORDER BY created_at DESC, id DESC LIMIT ?)",
-                (MAX_HISTORY,),
-            )
+        self.cleanup()
         return item
 
     def alerts(self, limit: int = 30) -> list[dict]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
             raise InputError("Limit must be from 1 to 100")
+        self.cleanup()
         with self._connect() as conn:
             rows = conn.execute(
                 "SELECT * FROM alerts ORDER BY created_at DESC, id DESC LIMIT ?", (limit,)

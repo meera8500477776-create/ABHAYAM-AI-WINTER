@@ -10,7 +10,7 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to main content</a>
+  <a class="skip" href="#main">Skip to main content</a><a class="skip skip-alerts" href="#preview">Skip to latest alert</a>
   <div class="shell">
     <aside class="sidebar" aria-label="Primary">
       <a class="brand" href="#main" aria-label="ABHAYAM AI home"><span aria-hidden="true" class="brand-mark">✦</span><span>ABHAYAM <strong>AI</strong><small>BEYOND SOUND</small></span></a>
@@ -19,13 +19,16 @@
         <a href="#dashboard" class="nav active" aria-current="page">◫ <span>Dashboard</span></a>
         <a href="#simulator" class="nav">◉ <span>Sound simulator</span></a>
         <a href="#history" class="nav">◷ <span>Alert history</span></a>
+        <a href="#live-microphone" class="nav">◉ <span>Microphone</span></a>
+        <a href="#local-account" class="nav">♙ <span>Local sign-in</span></a>
+        <a href="#saved-data" class="nav">▣ <span>Saved data</span></a>
         <a href="#settings" class="nav">⚙ <span>Accessibility settings</span></a>
       </nav>
       <div class="sidebar-note"><strong>Privacy-first prototype</strong><p>The microphone is off by default and requires explicit permission. Audio is classified locally.</p></div>
     </aside>
     <main id="main">
-      <header class="top">
-        <div><span class="eyebrow">WINTER HACKATHON • PHASE 2.3</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
+      <header class="top" id="top">
+        <div><span class="eyebrow">WINTER HACKATHON • PHASE 3.1</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
         <span class="pill offline"><span class="dot"></span> Offline/local demo</span>
       </header>
       <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
@@ -59,15 +62,17 @@
         <p id="file-status" role="status" aria-live="polite" class="hint">Requires the local POC-07 server and a pretrained model. This feature will not work when index.html is opened directly.</p>
         <p class="hint">Model scores are not probabilities and have not been validated for safety-critical use. Audio is submitted only to your local server and deleted after processing.</p>
       </section>
-      <section id="preview" class="panel preview" aria-labelledby="preview-title">
-        <div class="section-head"><div><span class="eyebrow">LIVE PREVIEW</span><h2 id="preview-title">Latest simulated alert</h2></div><span class="pill" id="preview-status">Waiting for demo</span></div>
+      <section id="preview" class="panel preview" aria-labelledby="preview-title" tabindex="-1">
+        <div class="section-head"><div><span class="eyebrow">LIVE PREVIEW</span><h2 id="preview-title">Latest sound alert</h2></div><span class="pill" id="preview-status">Waiting for demo</span></div>
         <div id="preview-content" class="empty"><span aria-hidden="true">✧</span><strong>All quiet in the simulation</strong><p>Choose an event above to see how an alert will appear.</p></div>
         <div class="preview-actions"><button id="acknowledge" class="button secondary" type="button" disabled>Acknowledge latest</button><button id="clear" class="button ghost" type="button">Clear session history</button></div>
       </section>
       <div class="bottom-grid">
         <section id="history" class="panel" aria-labelledby="history-title">
           <div class="section-head"><div><span class="eyebrow">ACTIVITY</span><h2 id="history-title">Alert history</h2></div><span class="pill" id="history-count">0 events</span></div>
-          <ol id="history-list" class="history" aria-label="Simulated alert history"><li class="empty-history">Your session alerts will appear here.</li></ol>
+          <div class="history-toolbar"><label for="history-filter">Show alerts</label><select id="history-filter"><option value="all">All alerts</option><option value="unacknowledged">Unacknowledged</option><option value="critical">Critical priority</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select></div>
+          <p id="history-filter-status" class="history-filter-status" role="status" aria-live="polite">Showing all alerts</p>
+          <ol id="history-list" class="history" aria-label="Alert history"><li class="empty-history">Your session alerts will appear here.</li></ol>
         </section>
         <section id="settings" class="panel" aria-labelledby="settings-title">
           <div class="section-head"><div><span class="eyebrow">PERSONALIZE</span><h2 id="settings-title">Accessibility settings</h2><p>Adjust your demo experience.</p></div></div>
@@ -75,7 +80,7 @@
           <div class="setting"><div><strong>High contrast</strong><p>Increase the visual distinction of borders and text.</p></div><label class="switch"><input type="checkbox" id="contrast"><span>Enable</span></label></div>
           <div class="setting"><div><strong>Large text</strong><p>Make captions easier to read.</p></div><label class="switch"><input type="checkbox" id="large-text"><span>Enable</span></label></div>
           <p id="haptic-note" class="hint" role="status">Vibration is off by default.</p>
-          <p class="hint">Settings reset when the page is reloaded. Alert history remains only in memory.</p>
+          <p class="hint">Settings and session alerts reset on reload unless you explicitly sign in, opt in to storage and save them on the local server.</p>
         </section>
       </div>
       <section id="local-account" class="panel" aria-labelledby="account-title">
@@ -99,7 +104,8 @@
         <div class="preview-actions"><button id="restore-preferences" class="button secondary" type="button" disabled>Restore saved preferences</button></div>
         <p id="storage-status" role="status" aria-live="polite" class="hint">Nothing is being saved by this page. Use the Phase 2 same-origin local server to enable SQLite persistence.</p>
       </section>
-      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-09 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
+      <a class="back-top" href="#top">Back to top ↑</a>
+      <footer>ABHAYAM AI · Beyond Sound · Accessibility dashboard · Phase 3.1 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
     </main>
   </div>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

@@ -1,0 +1,181 @@
+"""Local-only Phase 2 JSON API for alert history and accessibility preferences.
+
+No user authentication: intentionally loopback-only, suitable for one person's
+local prototype. Do not expose on a public network or use as multiuser backend.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from .db import Database, InputError
+
+MAX_REQUEST_BYTES = 2048
+
+
+class APIHandler(BaseHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+    def _respond(self, code: int, value: dict | list):
+        data = json.dumps(value, separators=(",", ":")).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", "default-src 'none'")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _trusted_host(self):
+        return self.headers.get("Host", "") in {
+            f"127.0.0.1:{self.server.server_port}",
+            f"localhost:{self.server.server_port}",
+        }
+
+    def _origin_ok(self):
+        # Browsers send Origin on cross-origin writes. Local command-line
+        # clients typically omit it; Host binding prevents DNS rebinding.
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        parsed = urlsplit(origin)
+        return parsed.scheme == "http" and parsed.netloc == self.headers.get("Host") and not parsed.path and not parsed.query and not parsed.fragment
+
+    def _begin(self, write=False):
+        if not self._trusted_host():
+            self._respond(403, {"error": "Untrusted host"})
+            return False
+        if write and not self._origin_ok():
+            self._respond(403, {"error": "Cross-origin write denied"})
+            return False
+        return True
+
+    def _body(self):
+        if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":
+            raise InputError("Expected application/json")
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except (ValueError, TypeError) as exc:
+            raise InputError("Content-Length required") from exc
+        if not 2 <= length <= MAX_REQUEST_BYTES:
+            raise InputError("JSON request size is invalid")
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise InputError("Incomplete request")
+        try:
+            return json.loads(raw)
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise InputError("Malformed JSON request") from exc
+
+    def do_GET(self):
+        if not self._begin():
+            return
+        parts = urlsplit(self.path)
+        if parts.path == "/health" and not parts.query:
+            self._respond(200, {"status": "ok", "storage": "local_sqlite"})
+            return
+        if parts.path == "/api/v1/preferences" and not parts.query:
+            self._respond(200, self.server.db.settings())
+            return
+        if parts.path == "/api/v1/alerts":
+            query = parse_qs(parts.query, strict_parsing=True) if parts.query else {}
+            if set(query) - {"limit"} or len(query.get("limit", ["30"])) != 1:
+                self._respond(400, {"error": "Invalid query"})
+                return
+            try:
+                value = int(query.get("limit", ["30"])[0])
+                data = self.server.db.alerts(value)
+            except (ValueError, InputError):
+                self._respond(400, {"error": "Limit must be from 1 to 100"})
+                return
+            self._respond(200, {"items": data})
+            return
+        self._respond(404, {"error": "Not found"})
+
+    def do_POST(self):
+        if not self._begin(write=True):
+            return
+        if self.path != "/api/v1/alerts":
+            self._respond(404, {"error": "Not found"})
+            return
+        try:
+            result = self.server.db.add_alert(self._body())
+        except InputError as exc:
+            self._respond(400, {"error": str(exc)})
+            return
+        self._respond(201, result)
+
+    def do_PUT(self):
+        if not self._begin(write=True):
+            return
+        if self.path != "/api/v1/preferences":
+            self._respond(404, {"error": "Not found"})
+            return
+        try:
+            settings = self.server.db.save_settings(self._body())
+        except InputError as exc:
+            self._respond(400, {"error": str(exc)})
+            return
+        self._respond(200, settings)
+
+    def do_PATCH(self):
+        if not self._begin(write=True):
+            return
+        parts = self.path.split("/")
+        if len(parts) != 6 or parts[:4] != ["", "api", "v1", "alerts"] or parts[-1] != "ack":
+            self._respond(404, {"error": "Not found"})
+            return
+        try:
+            item = self.server.db.acknowledge(parts[4])
+        except InputError as exc:
+            self._respond(400, {"error": str(exc)})
+            return
+        self._respond(200, item) if item else self._respond(404, {"error": "Alert not found"})
+
+    def do_DELETE(self):
+        if not self._begin(write=True):
+            return
+        if self.path != "/api/v1/alerts":
+            self._respond(404, {"error": "Not found"})
+            return
+        count = self.server.db.delete_alerts()
+        self._respond(200, {"deleted": count})
+
+
+class APIServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(self, address: tuple[str, int], database: Database):
+        if address[0] != "127.0.0.1":
+            raise ValueError("Local prototype must bind only to 127.0.0.1")
+        self.db = database
+        super().__init__(address, APIHandler)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="ABHAYAM Phase 2 local backend")
+    parser.add_argument("--db", default="data/abhayam.sqlite3")
+    parser.add_argument("--port", type=int, default=8766)
+    args = parser.parse_args(argv)
+    if not 1024 <= args.port <= 65535:
+        parser.error("Port must be 1024 to 65535")
+    database = Database(Path(args.db))
+    with APIServer(("127.0.0.1", args.port), database) as server:
+        print(f"ABHAYAM local backend: http://127.0.0.1:{args.port}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

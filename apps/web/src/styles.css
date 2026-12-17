@@ -1,0 +1,5 @@
+@import "tailwindcss";
+:focus-visible{outline:3px solid #7649db;outline-offset:4px}
+.skip-link{position:absolute;left:1rem;top:-6rem;padding:.8rem;background:white;color:#102348;font-weight:700;z-index:100}
+.skip-link:focus{top:1rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

@@ -2,6 +2,9 @@
  * No microphone, no real-model downloads, no cloud calls or real user data.
  */
 import {spawn} from "node:child_process";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import AxeBuilder from "@axe-core/playwright";
@@ -9,7 +12,9 @@ import AxeBuilder from "@axe-core/playwright";
 const PORT=18782;
 const URL="http://127.0.0.1:"+PORT;
 const PASSWORD="Phase35-Local-Test-Password!2026";
-const server=spawn("python",["-m","backend.phase2.api","--db",":memory:","--port",String(PORT)],{
+const tempDir=mkdtempSync(join(tmpdir(),"abhayam-e2e-"));
+const databasePath=join(tempDir,"alerts.sqlite3");
+const server=spawn("python",["-m","backend.phase2.api","--db",databasePath,"--port",String(PORT)],{
   stdio:["ignore","pipe","pipe"],
   env:{...process.env,ABHAYAM_LOCAL_PASSWORD:PASSWORD,PYTHONUNBUFFERED:"1"}
 });
@@ -73,4 +78,5 @@ try{
 } finally {
   if(browser)await browser.close();
   server.kill("SIGTERM");
+  rmSync(tempDir,{recursive:true,force:true});
 }

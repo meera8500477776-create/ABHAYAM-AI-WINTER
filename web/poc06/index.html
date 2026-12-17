@@ -29,7 +29,7 @@
     </aside>
     <main id="main">
       <header class="top" id="top">
-        <div><span class="eyebrow">WINTER HACKATHON • PHASE 3.2</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
+        <div><span class="eyebrow">WINTER HACKATHON • PHASE 3.3</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
         <span class="pill offline"><span class="dot"></span> Offline/local demo</span>
       </header>
       <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Simulation buttons generate artificial events. Local-file classification requires an installed model and explicit audio upload. This is not a certified emergency warning system.</span></div>
@@ -91,6 +91,18 @@
           <div class="setting"><div><strong>Vibration feedback</strong><p>Uses the device vibration API when supported.</p></div><label class="switch"><input type="checkbox" id="vibration"><span>Enable</span></label></div>
           <div class="setting"><div><strong>High contrast</strong><p>Increase the visual distinction of borders and text.</p></div><label class="switch"><input type="checkbox" id="contrast"><span>Enable</span></label></div>
           <div class="setting"><div><strong>Large text</strong><p>Make captions easier to read.</p></div><label class="switch"><input type="checkbox" id="large-text"><span>Enable</span></label></div>
+          <div class="setting"><div><strong>Vibration pattern</strong><p>Choose a gentle, standard, or strong pattern. Only runs when vibration is enabled and the device supports it.</p></div><label for="vibration-style">Pattern <select id="vibration-style"><option value="gentle">Gentle</option><option value="standard" selected>Standard</option><option value="strong">Strong</option></select></label></div>
+          <div class="setting"><div><strong>Visual emphasis</strong><p>Use larger severity labels and thicker alert borders without hiding or muting alerts.</p></div><label for="visual-style">Display <select id="visual-style"><option value="standard" selected>Standard</option><option value="bold">Extra emphasis</option></select></label></div>
+          <div class="personalization-preview" aria-labelledby="personalization-preview-title">
+            <h3 id="personalization-preview-title">Preview alert presentation</h3>
+            <p>Preview samples are not added to alert history and never activate the microphone.</p>
+            <div class="preview-actions">
+              <label for="sample-priority">Sample priority <select id="sample-priority"><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+              <button id="preview-presentation" class="button secondary" type="button">Preview visual alert</button>
+              <button id="preview-vibration" class="button ghost" type="button">Test selected vibration</button>
+            </div>
+            <div id="personalization-result" class="sample-output" role="status" aria-live="polite" aria-atomic="true">Choose Preview visual alert to review a sample.</div>
+          </div>
           <p id="haptic-note" class="hint" role="status">Vibration is off by default.</p>
           <p class="hint">Settings and session alerts reset on reload unless you explicitly sign in, opt in to storage and save them on the local server.</p>
         </section>
@@ -117,7 +129,7 @@
         <p id="storage-status" role="status" aria-live="polite" class="hint">Nothing is being saved by this page. Use the Phase 2 same-origin local server to enable SQLite persistence.</p>
       </section>
       <a class="back-top" href="#top">Back to top ↑</a>
-      <footer>ABHAYAM AI · Beyond Sound · Accessibility dashboard · Phase 3.1 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
+      <footer>ABHAYAM AI · Beyond Sound · Accessibility dashboard · Phase 3.3 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
     </main>
   </div>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>

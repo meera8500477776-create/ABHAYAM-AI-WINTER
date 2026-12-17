@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#161c39">
+  <meta name="description" content="ABHAYAM AI accessible local alert simulation dashboard">
+  <title>ABHAYAM AI | Accessible Alerts Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Primary">
+      <a class="brand" href="#main" aria-label="ABHAYAM AI home"><span aria-hidden="true" class="brand-mark">✦</span><span>ABHAYAM <strong>AI</strong><small>BEYOND SOUND</small></span></a>
+      <p class="side-label">YOUR ACCESSIBILITY HUB</p>
+      <nav aria-label="Main navigation">
+        <a href="#dashboard" class="nav active" aria-current="page">◫ <span>Dashboard</span></a>
+        <a href="#simulator" class="nav">◉ <span>Sound simulator</span></a>
+        <a href="#history" class="nav">◷ <span>Alert history</span></a>
+        <a href="#settings" class="nav">⚙ <span>Accessibility settings</span></a>
+      </nav>
+      <div class="sidebar-note"><strong>Privacy-first prototype</strong><p>No microphone, location or cloud service is used by this dashboard.</p></div>
+    </aside>
+    <main id="main">
+      <header class="top">
+        <div><span class="eyebrow">WINTER HACKATHON • POC-06</span><h1 id="dashboard">Your world, made visible.</h1><p class="subtitle">Stay aware through clear alerts, captions and optional haptic signals.</p></div>
+        <span class="pill offline"><span class="dot"></span> Offline simulation</span>
+      </header>
+      <div class="disclaimer" role="note"><span aria-hidden="true">ⓘ</span> <span><strong>Demonstration only.</strong> Buttons generate simulated alerts. This page does not detect sounds and is not a certified emergency warning system.</span></div>
+      <section class="stats" aria-label="Dashboard summary">
+        <div class="stat"><span class="stat-icon" aria-hidden="true">◉</span><span class="stat-label">Detection status</span><strong>Simulator only</strong><small>No live audio monitoring</small></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">♢</span><span class="stat-label">Unacknowledged</span><strong id="unread-count">0 alerts</strong><small>From this browser session</small></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">♡</span><span class="stat-label">Your privacy</span><strong>Local session</strong><small>History is not uploaded or saved</small></div>
+      </section>
+      <section class="panel simulator" id="simulator" aria-labelledby="sim-title">
+        <div class="section-head"><div><span class="eyebrow">TRY IT OUT</span><h2 id="sim-title">Sound alert simulator</h2><p>Choose a sample sound event to preview an accessible alert.</p></div><span class="pill">7 events</span></div>
+        <div id="event-buttons" class="events" role="group" aria-label="Simulate a sound event"></div>
+        <p class="hint">Each button simulates a model score of 92%. This is not a recording or real-world detection.</p>
+      </section>
+      <section id="preview" class="panel preview" aria-labelledby="preview-title">
+        <div class="section-head"><div><span class="eyebrow">LIVE PREVIEW</span><h2 id="preview-title">Latest simulated alert</h2></div><span class="pill" id="preview-status">Waiting for demo</span></div>
+        <div id="preview-content" class="empty"><span aria-hidden="true">✧</span><strong>All quiet in the simulation</strong><p>Choose an event above to see how an alert will appear.</p></div>
+        <div class="preview-actions"><button id="acknowledge" class="button secondary" type="button" disabled>Acknowledge latest</button><button id="clear" class="button ghost" type="button">Clear session history</button></div>
+      </section>
+      <div class="bottom-grid">
+        <section id="history" class="panel" aria-labelledby="history-title">
+          <div class="section-head"><div><span class="eyebrow">ACTIVITY</span><h2 id="history-title">Alert history</h2></div><span class="pill" id="history-count">0 events</span></div>
+          <ol id="history-list" class="history" aria-label="Simulated alert history"><li class="empty-history">Your simulated alerts will appear here.</li></ol>
+        </section>
+        <section id="settings" class="panel" aria-labelledby="settings-title">
+          <div class="section-head"><div><span class="eyebrow">PERSONALIZE</span><h2 id="settings-title">Accessibility settings</h2><p>Adjust your demo experience.</p></div></div>
+          <div class="setting"><div><strong>Vibration feedback</strong><p>Uses the device vibration API when supported.</p></div><label class="switch"><input type="checkbox" id="vibration"><span>Enable</span></label></div>
+          <div class="setting"><div><strong>High contrast</strong><p>Increase the visual distinction of borders and text.</p></div><label class="switch"><input type="checkbox" id="contrast"><span>Enable</span></label></div>
+          <div class="setting"><div><strong>Large text</strong><p>Make captions easier to read.</p></div><label class="switch"><input type="checkbox" id="large-text"><span>Enable</span></label></div>
+          <p id="haptic-note" class="hint" role="status">Vibration is off by default.</p>
+          <p class="hint">Settings reset when the page is reloaded. Alert history remains only in memory.</p>
+        </section>
+      </div>
+      <footer>ABHAYAM AI · Beyond Sound · Accessibility demo POC-06 · <span>Never rely on simulated alerts for actual emergencies.</span></footer>
+    </main>
+  </div>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="urgent-announcement" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+</body>
+</html>

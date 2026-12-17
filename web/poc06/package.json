@@ -1,0 +1,12 @@
+{
+  "name": "abhayam-accessible-dashboard-poc06",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8080 --directory web/poc06",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check app.js && node --check alerts.js"
+  },
+  "engines": {"node": ">=20"}
+}
